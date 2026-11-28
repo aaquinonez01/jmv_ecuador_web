@@ -6,7 +6,7 @@ import { ArrowRight, EyeOff } from "lucide-react";
 import Medal from "@/components/fiestas/Medal";
 import { getFiesta, getMe, hasSession } from "@/lib/fiestas/api";
 import type { FiestaPublic } from "@/lib/fiestas/types";
-import { RECAP_PUBLIC, RECAP_SLUG } from "@/lib/fiestas/recap";
+import { RECAP_PREVIEW, RECAP_SLUG } from "@/lib/fiestas/recap";
 
 const ALL = new Set(["rayos", "globo", "serpiente", "inscripcion", "maria", "m", "cruz", "corazones", "estrellas", "medalla"]);
 const gold = "#f5c867";
@@ -14,16 +14,19 @@ const gold = "#f5c867";
 // Invitación en la portada a la página «Así vivimos la Medalla Milagrosa».
 // Mientras la página no sea pública, solo la ven los administradores.
 export default function FeastRecapInvite() {
-  const [show, setShow] = useState(RECAP_PUBLIC);
+  const [show, setShow] = useState(RECAP_PREVIEW);
   const [fiesta, setFiesta] = useState<FiestaPublic | null>(null);
 
   useEffect(() => {
-    if (RECAP_PUBLIC || !hasSession()) return;
-    getMe(RECAP_SLUG).then((m) => setShow(Boolean(m?.user.isAdmin)));
+    getFiesta(RECAP_SLUG).then(setFiesta).catch(() => {});
   }, []);
+  // Se abre a todos desde el admin de la fiesta; mientras tanto, solo administradores
+  const publico = RECAP_PREVIEW || Boolean(fiesta?.recapPublic);
   useEffect(() => {
-    if (show) getFiesta(RECAP_SLUG).then(setFiesta).catch(() => {});
-  }, [show]);
+    if (publico) return setShow(true);
+    if (!fiesta || !hasSession()) return;
+    getMe(RECAP_SLUG).then((m) => setShow(Boolean(m?.user.isAdmin)));
+  }, [publico, fiesta]);
 
   if (!show || !fiesta) return null;
   return (
@@ -37,7 +40,7 @@ export default function FeastRecapInvite() {
           <Medal earned={ALL} showFlip={false} />
         </div>
         <div className="min-w-0 flex-1">
-          {!RECAP_PUBLIC && (
+          {!publico && (
             <p className="mb-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold" style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.25)", color: "rgba(255,255,255,0.8)" }}>
               <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> Solo la ven los administradores
             </p>

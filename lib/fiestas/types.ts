@@ -29,6 +29,8 @@ export interface FiestaPublic {
   subtitle: string | null;
   intro: string | null;
   feastDate: string;
+  /** La página de recuerdo ya es pública (se decide en el admin) */
+  recapPublic?: boolean;
   /** Qué se arma al completar los días (si falta, es la Medalla) */
   symbol?: FiestaSymbolInfo | null;
   today: string;

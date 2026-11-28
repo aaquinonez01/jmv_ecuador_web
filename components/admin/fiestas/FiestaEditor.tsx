@@ -927,6 +927,7 @@ function GeneralTab({ fiesta, onSaved }: { fiesta: AdminFiesta; onSaved: (f: Adm
     feastDate: fiesta.feastDate,
     published: fiesta.published,
     earlyPhotos: fiesta.earlyPhotos ?? false,
+    recapPublic: fiesta.recapPublic ?? false,
     photoStartHour: fiesta.photoStartHour ?? null,
     photoEndHour: fiesta.photoEndHour ?? null,
     symbolName: fiesta.symbolName ?? "",
@@ -1043,6 +1044,33 @@ function GeneralTab({ fiesta, onSaved }: { fiesta: AdminFiesta; onSaved: (f: Adm
           />
         </button>
       </div>
+      {fiesta.slug === "medalla-milagrosa" && (
+        <div className="flex items-start justify-between gap-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
+          <div>
+            <p id="recap-public-label" className="text-sm font-semibold text-slate-800">
+              Mostrar a todos la página de recuerdo
+            </p>
+            <p className="mt-0.5 text-xs text-slate-600">
+              Es la página «Así vivió JMV Ecuador la Medalla Milagrosa» y su invitación en la portada. Apagado, solo la ven los
+              administradores; encendido, la ve todo el mundo. Antes de encenderlo, elige en la pestaña Fotos las que salen
+              («Portada»).{" "}
+              <a href={`/fiestas/${fiesta.slug}/recuerdo`} target="_blank" rel="noreferrer" className="font-semibold text-jmv-blue underline">
+                Ver la página
+              </a>
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={f.recapPublic}
+            aria-labelledby="recap-public-label"
+            onClick={() => setF({ ...f, recapPublic: !f.recapPublic })}
+            className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors ${f.recapPublic ? "bg-jmv-blue" : "bg-slate-300"}`}
+          >
+            <span className={`absolute left-0.5 top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${f.recapPublic ? "translate-x-5" : ""}`} />
+          </button>
+        </div>
+      )}
       <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
         <div>
           <p className="text-sm font-semibold text-slate-800">Horario para subir fotos</p>

@@ -5,11 +5,11 @@
 export const RECAP_SLUG = "medalla-milagrosa";
 
 /**
- * Mientras sea false, la página y la invitación de la portada solo las ven los
- * administradores. Para abrirlas a todos: true.
- * (En desarrollo, NEXT_PUBLIC_RECAP_PREVIEW=1 las muestra sin sesión para poder revisarlas.)
+ * Quién la ve se decide en el admin de la fiesta («Mostrar a todos la página de recuerdo»):
+ * apagado, solo los administradores; encendido, todo el mundo.
+ * Esto es solo para desarrollo: NEXT_PUBLIC_RECAP_PREVIEW=1 la muestra sin sesión para revisarla.
  */
-export const RECAP_PUBLIC = process.env.NEXT_PUBLIC_RECAP_PREVIEW === "1";
+export const RECAP_PREVIEW = process.env.NEXT_PUBLIC_RECAP_PREVIEW === "1";
 
 /**
  * Lo que se vivió, con palabras de la novena «Milagrosa, abres caminos» (2026): texto

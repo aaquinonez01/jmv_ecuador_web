@@ -8,7 +8,7 @@ import Medal from "@/components/fiestas/Medal";
 import { getFiesta, getKeepsakes, getMe, getPhotos, getSky, hasSession, type FiestaSky, type Keepsake } from "@/lib/fiestas/api";
 import type { FiestaPhoto, FiestaPublic } from "@/lib/fiestas/types";
 import { getOptimizedUrl } from "@/lib/helpers/cloudinary";
-import { RECAP_MESSAGE, RECAP_PHRASES, RECAP_PUBLIC as PUBLICO, RECAP_SLUG as SLUG } from "@/lib/fiestas/recap";
+import { RECAP_MESSAGE, RECAP_PHRASES, RECAP_PREVIEW as PREVIEW, RECAP_SLUG as SLUG } from "@/lib/fiestas/recap";
 
 // «Así vivió JMV Ecuador la Medalla Milagrosa»: el recuerdo de la novena y la fiesta en la
 // portada. Los jóvenes con su medalla son las doce estrellas que giran alrededor de la
@@ -124,7 +124,7 @@ function Fan({ photos, onOpen }: { photos: FiestaPhoto[]; onOpen: (p: FiestaPhot
 }
 
 export default function FeastRecap() {
-  const [show, setShow] = useState(PUBLICO);
+  const [show, setShow] = useState(PREVIEW);
   const [fiesta, setFiesta] = useState<FiestaPublic | null>(null);
   const [photos, setPhotos] = useState<FiestaPhoto[]>([]);
   const [faces, setFaces] = useState<Keepsake[]>([]);
@@ -134,15 +134,19 @@ export default function FeastRecap() {
   const [all, setAll] = useState(false);
   const [faceOpen, setFaceOpen] = useState<Keepsake | null>(null);
 
-  // Quién lo ve: todos si ya es público; mientras tanto, solo administradores
   useEffect(() => {
-    if (PUBLICO || !hasSession()) return;
-    getMe(SLUG).then((m) => setShow(Boolean(m?.user.isAdmin)));
+    getFiesta(SLUG).then(setFiesta).catch(() => {});
   }, []);
+  // Quién lo ve: todos si en el admin se abrió a todos; mientras tanto, solo administradores
+  const PUBLICO = PREVIEW || Boolean(fiesta?.recapPublic);
+  useEffect(() => {
+    if (PUBLICO) return setShow(true);
+    if (!fiesta || !hasSession()) return;
+    getMe(SLUG).then((m) => setShow(Boolean(m?.user.isAdmin)));
+  }, [PUBLICO, fiesta]);
 
   useEffect(() => {
     if (!show) return;
-    getFiesta(SLUG).then(setFiesta).catch(() => {});
     getPhotos(SLUG).then(setPhotos).catch(() => {});
     getKeepsakes(SLUG).then(setFaces).catch(() => {});
     getSky(SLUG).then(setSky).catch(() => {});
@@ -259,7 +263,7 @@ export default function FeastRecap() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {!PUBLICO && (
           <p className="mx-auto mb-6 flex w-fit items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold" style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.25)", color: soft }}>
-            <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> Vista previa: solo la ven los administradores
+            <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> Solo la ven los administradores. Para abrirla a todos: admin de la fiesta, «Mostrar a todos la página de recuerdo»
           </p>
         )}
 

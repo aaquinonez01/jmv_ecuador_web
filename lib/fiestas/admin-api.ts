@@ -45,6 +45,8 @@ export interface AdminFiesta {
   feastDate: string;
   published: boolean;
   earlyPhotos: boolean;
+  /** La página de recuerdo la ve todo el mundo */
+  recapPublic: boolean;
   /** Horario para subir fotos (hora de Ecuador); null = sin horario */
   photoStartHour: number | null;
   photoEndHour: number | null;
@@ -97,7 +99,7 @@ export const listFiestasAPI = async () => (await api().get<AdminFiestaRow[]>("/a
 export const getFiestaAPI = async (id: string) => (await api().get<AdminFiesta>(`/admin/fiestas/${id}`)).data;
 export const updateFiestaAPI = async (
   id: string,
-  p: Partial<Pick<AdminFiesta, "title" | "subtitle" | "intro" | "dailyPrayers" | "feastDate" | "published" | "earlyPhotos" | "photoStartHour" | "photoEndHour" | "symbolKind" | "symbolName" | "symbolImage" | "pieceWord" | "piecesWord">>,
+  p: Partial<Pick<AdminFiesta, "title" | "subtitle" | "intro" | "dailyPrayers" | "feastDate" | "published" | "earlyPhotos" | "recapPublic" | "photoStartHour" | "photoEndHour" | "symbolKind" | "symbolName" | "symbolImage" | "pieceWord" | "piecesWord">>,
 ) => (await api().put<AdminFiesta>(`/admin/fiestas/${id}`, p)).data;
 export const updateDayAPI = async (dayId: string, p: Partial<Omit<AdminDay, "id" | "dayNumber" | "stats">>) =>
   (await api().put<AdminDay>(`/admin/fiestas/days/${dayId}`, p)).data;
