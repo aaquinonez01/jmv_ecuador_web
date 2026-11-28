@@ -123,8 +123,120 @@ function Fan({ photos, onOpen }: { photos: FiestaPhoto[]; onOpen: (p: FiestaPhot
   );
 }
 
+/**
+ * El día de la fiesta en las comunidades: una foto grande que va cambiando sola, con un
+ * acercamiento lento, y debajo un mosaico con todas. Se puede mirar una sola comunidad.
+ */
+function FeastDayPhotos({ photos, onOpen }: { photos: FiestaPhoto[]; onOpen: (p: FiestaPhoto) => void }) {
+  const comunidades = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const p of photos) m.set(p.comunidad, (m.get(p.comunidad) ?? 0) + 1);
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  }, [photos]);
+  const [com, setCom] = useState<string | null>(null);
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  // Sin filtro, las comunidades se alternan para que ninguna pase toda seguida
+  const list = useMemo(() => {
+    if (com) return photos.filter((p) => p.comunidad === com);
+    const groups = comunidades.map(([c]) => photos.filter((p) => p.comunidad === c));
+    const out: FiestaPhoto[] = [];
+    for (let k = 0; out.length < photos.length; k++) for (const g of groups) if (g[k]) out.push(g[k]);
+    return out;
+  }, [photos, comunidades, com]);
+  useEffect(() => {
+    if (list.length < 2 || paused) return;
+    const t = setInterval(() => setI((x) => x + 1), 4600);
+    return () => clearInterval(t);
+  }, [list.length, paused]);
+  if (list.length === 0) return null;
+  const cur = list[i % list.length];
+  const prev = list[(i - 1 + list.length) % list.length];
+  const go = (d: number) => setI((x) => (x + d + list.length * 1000) % list.length);
+  const pocas = list.length < 6;
+
+  return (
+    <div className="mt-10">
+      {comunidades.length > 1 && (
+        <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Comunidades">
+          {[[null, photos.length] as const, ...comunidades.map(([c, n]) => [c, n] as const)].map(([c, n]) => {
+            const on = com === c;
+            return (
+              <button
+                key={c ?? "todas"}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => { setCom(c); setI(0); }}
+                className="min-h-11 rounded-full px-4 text-sm font-semibold transition"
+                style={on ? { background: gold, color: "#3b2600", boxShadow: "0 3px 0 #9a6504" } : { background: "rgba(255,255,255,0.08)", border: "1px solid rgba(245,200,103,0.4)", color: "#fff" }}
+              >
+                {c ?? "Todas"} <span style={{ opacity: 0.75 }}>· {n}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* La foto grande */}
+      <div
+        className="relative mx-auto mt-6 aspect-[4/5] w-full max-w-5xl overflow-hidden rounded-[2rem] sm:aspect-[16/9]"
+        style={{ boxShadow: `0 0 0 2px ${gold}, 0 0 0 9px rgba(245,200,103,0.14), 0 40px 90px -30px rgba(245,184,61,0.55)`, background: "#060d1c" }}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+      >
+        {list.length > 1 && <img key={`p-${prev.id}`} src={getOptimizedUrl(prev.url, { w: 1600 })} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover" />}
+        <img key={cur.id} src={getOptimizedUrl(cur.url, { w: 1600 })} alt={cur.caption ?? `${cur.comunidad} en la fiesta`} className="recap-kb absolute inset-0 h-full w-full object-cover" />
+        <button type="button" onClick={() => onOpen(cur)} aria-label="Ver esta foto en grande" className="absolute inset-0 cursor-zoom-in outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#f5c867]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-5 pt-24 sm:px-8 sm:pb-7" style={{ background: "linear-gradient(to top, rgba(4,10,24,0.95), transparent)" }}>
+          <p key={cur.id} className="recap-name font-display text-2xl font-semibold sm:text-4xl" style={{ color: "#fff" }}>
+            {cur.comunidad}
+          </p>
+          {cur.caption && <p className="mt-1 text-sm sm:text-base" style={{ color: soft }}>{cur.caption}</p>}
+          <p className="mt-2 text-xs font-bold uppercase tracking-[0.2em]" style={{ color: gold }}>
+            {(i % list.length) + 1} de {list.length}
+          </p>
+        </div>
+        {list.length > 1 && (
+          <>
+            <button type="button" onClick={() => go(-1)} aria-label="Foto anterior" className="absolute left-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full" style={{ background: "rgba(4,10,24,0.6)", color: "#fff" }}>
+              <ArrowLeft className="h-6 w-6" />
+            </button>
+            <button type="button" onClick={() => go(1)} aria-label="Foto siguiente" className="absolute right-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full" style={{ background: "rgba(4,10,24,0.6)", color: "#fff" }}>
+              <ArrowRight className="h-6 w-6" />
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* El mosaico con todas */}
+      <div
+        className={`mx-auto mt-4 grid max-w-5xl grid-flow-dense gap-2 sm:gap-3 ${pocas ? "auto-rows-[9rem] sm:auto-rows-[14rem]" : "auto-rows-[8.5rem] grid-cols-2 sm:auto-rows-[11rem] sm:grid-cols-4"}`}
+        style={pocas ? { gridTemplateColumns: `repeat(${Math.min(list.length, 3)}, minmax(0, 1fr))` } : undefined}
+      >
+        {list.map((p, k) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => onOpen(p)}
+            aria-label={`Ver foto de ${p.comunidad}`}
+            className={`recap-mosaic group relative cursor-zoom-in overflow-hidden rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-[#f5c867] ${pocas ? "" : k % 7 === 0 ? "col-span-2 row-span-2" : k % 7 === 4 ? "row-span-2" : ""}`}
+            style={{ boxShadow: p.id === cur.id ? `0 0 0 3px ${gold}` : "0 0 0 1px rgba(245,200,103,0.3)" }}
+          >
+            <img src={getOptimizedUrl(p.url, { w: k % 7 === 0 ? 900 : 480 })} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+            <span className="absolute inset-x-0 bottom-0 truncate px-3 pb-2 pt-8 text-left text-xs font-semibold opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" style={{ background: "linear-gradient(to top, rgba(4,10,24,0.9), transparent)", color: "#fff" }}>
+              {p.comunidad}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function FeastRecap() {
   const [show, setShow] = useState(PREVIEW);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [fiesta, setFiesta] = useState<FiestaPublic | null>(null);
   const [photos, setPhotos] = useState<FiestaPhoto[]>([]);
   const [faces, setFaces] = useState<Keepsake[]>([]);
@@ -140,9 +252,13 @@ export default function FeastRecap() {
   // Quién lo ve: todos si en el admin se abrió a todos; mientras tanto, solo administradores
   const PUBLICO = PREVIEW || Boolean(fiesta?.recapPublic);
   useEffect(() => {
-    if (PUBLICO) return setShow(true);
+    if (PUBLICO) setShow(true);
     if (!fiesta || !hasSession()) return;
-    getMe(SLUG).then((m) => setShow(Boolean(m?.user.isAdmin)));
+    getMe(SLUG).then((m) => {
+      const admin = Boolean(m?.user.isAdmin);
+      setIsAdmin(admin);
+      if (admin) setShow(true);
+    });
   }, [PUBLICO, fiesta]);
 
   useEffect(() => {
@@ -194,6 +310,8 @@ export default function FeastRecap() {
   const mural = chosen.length > 0 ? chosen : PUBLICO ? [] : photos;
   /** Las fotos en el orden del camino: del día 1 al día 9 */
   const mixed = useMemo(() => [...mural].sort((a, b) => a.dayNumber - b.dayNumber), [mural]);
+  /** Las fotos del día de la fiesta (lo que va después de los nueve días) */
+  const feastPhotos = useMemo(() => mixed.filter((p) => p.dayNumber > 9), [mixed]);
 
   const step = useCallback(
     (d: number) => setOpen((o) => (o ? mixed[(mixed.findIndex((p) => p.id === o.id) + d + mixed.length) % mixed.length] : o)),
@@ -243,11 +361,13 @@ export default function FeastRecap() {
         .recap-fan:hover .recap-card, .recap-fan:focus-within .recap-card { transform: translate(-50%,-54%) translateX(calc(var(--o) * var(--gap))) rotate(calc(var(--o) * 2.5deg)) }
         .recap-card:hover, .recap-card:focus-visible { z-index: 20 !important; transform: translate(-50%,-58%) translateX(calc(var(--o) * var(--gap))) rotate(0deg) scale(1.08) !important }
         @media (min-width: 640px) { .recap-fan { --gap: 40px } .recap-fan:hover, .recap-fan:focus-within { --gap: 84px } }
+        @keyframes recap-kb { from { opacity: 0; transform: scale(1.02) } 12% { opacity: 1 } to { opacity: 1; transform: scale(1.13) } }
+        .recap-kb { animation: recap-kb 5.4s ease-out both }
         .recap-bead { animation: recap-pulse 3.2s ease-in-out infinite }
         @keyframes recap-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(245,184,61,0.55), 0 4px 0 #9a6504 } 50% { box-shadow: 0 0 0 12px rgba(245,184,61,0), 0 4px 0 #9a6504 } }
         .recap-name { animation: recap-rise .45s ease both }
         @media (prefers-reduced-motion: reduce) {
-          .recap-ring, .recap-star, .recap-ring-rev, .recap-star-rev, .recap-rays, .recap-twinkle, .recap-name, .recap-bead { animation: none !important }
+          .recap-ring, .recap-star, .recap-ring-rev, .recap-star-rev, .recap-rays, .recap-twinkle, .recap-name, .recap-bead, .recap-kb { animation: none !important }
           .recap-reveal { opacity: 1; transform: none; transition: none }
           .recap-card { transition: none }
         }
@@ -345,16 +465,29 @@ export default function FeastRecap() {
         </div>
 
         {/* La fiesta: los jóvenes con su medalla giran alrededor de la Medalla */}
-        {faces.length > 0 && (
+        {(faces.length > 0 || feastPhotos.length > 0) && (
           <div className="mt-24 text-center">
             <p className="text-xs font-bold uppercase tracking-[0.24em]" style={{ color: gold }}>
               27 de noviembre
             </p>
-            <h2 className="font-display mt-2 text-3xl font-semibold sm:text-5xl">Y llegó la fiesta</h2>
+            <h2 className="font-display mt-2 bg-gradient-to-b from-[#fff3c4] via-[#f5c867] to-[#e0a11c] bg-clip-text text-4xl font-semibold sm:text-6xl" style={{ color: "transparent" }}>
+              Y llegó la fiesta
+            </h2>
+            {feastPhotos.length > 0 && (
+              <p className="mx-auto mt-3 max-w-xl text-lg" style={{ color: soft }}>
+                Así la celebraron las comunidades.
+              </p>
+            )}
           </div>
         )}
+        {feastPhotos.length > 0 && <FeastDayPhotos photos={feastPhotos} onOpen={setOpen} />}
+        {isAdmin && chosen.length > 0 && (
+          <p className="mx-auto mt-4 max-w-2xl rounded-2xl px-4 py-3 text-center text-sm" style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.22)", color: soft }}>
+            Solo tú ves este aviso: del día de la fiesta hay {photos.filter((p) => p.dayNumber > 9).length} fotos y están elegidas {feastPhotos.length}. Para que salgan más, márcalas «Portada» en el admin de la fiesta, pestaña Fotos.
+          </p>
+        )}
         {faces.length > 0 && (
-          <div className="mt-8 grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
+          <div className="mt-20 grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
             <div className="text-center lg:order-2 lg:text-left">
               <p className="text-xs font-bold uppercase tracking-[0.24em]" style={{ color: gold }}>
                 {n > STARS ? "Las estrellas de la Medalla" : "Las doce estrellas"}
