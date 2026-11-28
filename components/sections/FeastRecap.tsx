@@ -1,22 +1,19 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, EyeOff, X } from "lucide-react";
 import Medal from "@/components/fiestas/Medal";
 import { getFiesta, getKeepsakes, getMe, getPhotos, getSky, hasSession, type FiestaSky, type Keepsake } from "@/lib/fiestas/api";
 import type { FiestaPhoto, FiestaPublic } from "@/lib/fiestas/types";
 import { getOptimizedUrl } from "@/lib/helpers/cloudinary";
+import { RECAP_MESSAGE, RECAP_PHRASES, RECAP_PUBLIC as PUBLICO, RECAP_SLUG as SLUG } from "@/lib/fiestas/recap";
 
 // «Así vivió JMV Ecuador la Medalla Milagrosa»: el recuerdo de la novena y la fiesta en la
 // portada. Los jóvenes con su medalla son las doce estrellas que giran alrededor de la
 // Medalla; debajo pasa el mural de las comunidades.
 //
-// Por ahora solo lo ven los administradores. Para abrirlo a todos: PUBLICO = true.
-// (En desarrollo, NEXT_PUBLIC_RECAP_PREVIEW=1 lo muestra sin sesión para poder revisarlo.)
-const PUBLICO = process.env.NEXT_PUBLIC_RECAP_PREVIEW === "1";
-const SLUG = "medalla-milagrosa";
 const ALL = new Set(["rayos", "globo", "serpiente", "inscripcion", "maria", "m", "cruz", "corazones", "estrellas", "medalla"]);
 const STARS = 12;
 /** Radio y tamaño de las fotos de cada anillo, y cuánto se encoge la Medalla, con 1, 2 o 3 anillos */
@@ -79,40 +76,49 @@ function Count({ to, label }: { to: number; label: string }) {
   );
 }
 
-/** Una fila del mural que pasa sin fin; la lista va dos veces para que no se note el corte */
-function Row({ photos, reverse, onOpen }: { photos: FiestaPhoto[]; reverse?: boolean; onOpen: (p: FiestaPhoto) => void }) {
-  if (photos.length === 0) return null;
-  // Con pocas fotos se repiten hasta llenar el ancho de la pantalla
-  const base = photos.length < 8 ? Array.from({ length: Math.ceil(8 / photos.length) }, () => photos).flat() : photos;
+/** Aparece con un pequeño movimiento cuando entra en pantalla */
+function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold: 0.18 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   return (
-    <div className="recap-row group relative overflow-hidden">
-      <div
-        className={`recap-track flex w-max gap-4 py-3 ${reverse ? "recap-track-rev" : ""}`}
-        style={{ animationDuration: `${base.length * 7}s` }}
-      >
-        {[...base, ...base].map((p, i) => (
-          <button
-            key={`${p.id}-${i}`}
-            type="button"
-            onClick={() => onOpen(p)}
-            aria-hidden={i >= base.length}
-            tabIndex={i >= base.length ? -1 : 0}
-            aria-label={`Ver foto de ${p.comunidad}, ${p.label}`}
-            className="recap-tile relative h-44 w-64 shrink-0 overflow-hidden rounded-2xl text-left outline-none ring-offset-2 ring-offset-[#071226] focus-visible:ring-2 focus-visible:ring-[#f5c867] sm:h-56 sm:w-80"
-            style={{ transform: `rotate(${i % 2 ? 1.2 : -1.2}deg)`, boxShadow: "0 18px 40px -18px rgba(0,0,0,0.8), 0 0 0 1px rgba(245,200,103,0.35)" }}
-          >
-            <img src={getOptimizedUrl(p.url, { w: 640 })} alt="" loading="lazy" className="h-full w-full object-cover" />
-            <span className="absolute inset-x-0 bottom-0 px-3 pb-2.5 pt-10" style={{ background: "linear-gradient(to top, rgba(4,10,24,0.92), transparent)" }}>
-              <span className="block truncate text-sm font-semibold" style={{ color: "#fff" }}>
-                {p.comunidad}
-              </span>
-              <span className="block text-xs font-medium" style={{ color: gold }}>
-                {p.label}
-              </span>
-            </span>
-          </button>
-        ))}
-      </div>
+    <div ref={ref} className={`recap-reveal ${seen ? "recap-seen" : ""} ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+/** Las fotos de un día, apiladas como instantáneas; al pasar el cursor o tocarlas se abren en abanico */
+function Fan({ photos, onOpen }: { photos: FiestaPhoto[]; onOpen: (p: FiestaPhoto) => void }) {
+  const top = photos.slice(0, 4);
+  return (
+    <div className="recap-fan relative mx-auto h-56 w-full max-w-[21rem] sm:h-64 sm:max-w-[26rem]">
+      {top.map((p, i) => (
+        <button
+          key={p.id}
+          type="button"
+          onClick={() => onOpen(p)}
+          aria-label={`Ver foto de ${p.comunidad}, ${p.label}`}
+          className="recap-card absolute left-1/2 top-1/2 w-36 cursor-zoom-in rounded-md p-1.5 pb-2 text-left outline-none focus-visible:ring-4 focus-visible:ring-[#f5c867] sm:w-44 sm:p-2 sm:pb-2.5"
+          style={{ ["--o" as string]: i - (top.length - 1) / 2, zIndex: i + 1, background: "#fffdf8", boxShadow: "0 18px 36px -14px rgba(0,0,0,0.85)" }}
+        >
+          <img src={getOptimizedUrl(p.url, { w: 480 })} alt="" loading="lazy" className="aspect-square w-full rounded-sm object-cover" />
+          <span className="mt-1.5 block truncate text-xs font-semibold" style={{ color: "#1c2b4a" }}>
+            {p.comunidad}
+          </span>
+        </button>
+      ))}
+      {photos.length > top.length && (
+        <span className="absolute -bottom-1 right-2 z-10 rounded-full px-3 py-1 text-xs font-bold" style={{ background: gold, color: "#3b2600" }}>
+          +{photos.length - top.length} fotos
+        </span>
+      )}
     </div>
   );
 }
@@ -182,16 +188,8 @@ export default function FeastRecap() {
   // ninguna elegida, la vista previa de los administradores las muestra todas.
   const chosen = useMemo(() => photos.filter((p) => p.featured), [photos]);
   const mural = chosen.length > 0 ? chosen : PUBLICO ? [] : photos;
-  // El mural alterna comunidades para que no pasen seguidas todas las fotos de una sola
-  const mixed = useMemo(() => {
-    const groups = new Map<string, FiestaPhoto[]>();
-    for (const p of mural) groups.set(p.comunidad, [...(groups.get(p.comunidad) ?? []), p]);
-    const lists = [...groups.values()];
-    const out: FiestaPhoto[] = [];
-    for (let i = 0; out.length < mural.length; i++) for (const l of lists) if (l[i]) out.push(l[i]);
-    return out;
-  }, [mural]);
-  const [rowA, rowB] = useMemo(() => [mixed.filter((_, i) => i % 2 === 0), mixed.filter((_, i) => i % 2 === 1)], [mixed]);
+  /** Las fotos en el orden del camino: del día 1 al día 9 */
+  const mixed = useMemo(() => [...mural].sort((a, b) => a.dayNumber - b.dayNumber), [mural]);
 
   const step = useCallback(
     (d: number) => setOpen((o) => (o ? mixed[(mixed.findIndex((p) => p.id === o.id) + d + mixed.length) % mixed.length] : o)),
@@ -222,27 +220,32 @@ export default function FeastRecap() {
   const year = fiesta.feastDate.slice(0, 4);
 
   return (
-    <section aria-labelledby="recap-title" className="relative isolate overflow-hidden py-16 sm:py-24" style={{ background: "radial-gradient(120% 90% at 50% 0%, #14305f 0%, #0b1a33 45%, #060d1c 100%)", color: "#fff" }}>
+    <section aria-labelledby="recap-title" className="relative isolate min-h-screen overflow-hidden pb-20 pt-28 sm:pb-28 sm:pt-36" style={{ background: "radial-gradient(120% 90% at 50% 0%, #14305f 0%, #0b1a33 45%, #060d1c 100%)", color: "#fff" }}>
       <style>{`
         @keyframes recap-twinkle { 0%,100% { opacity:.15; transform:scale(.7) } 50% { opacity:1; transform:scale(1.25) } }
         @keyframes recap-spin { to { transform: rotate(360deg) } }
         @keyframes recap-unspin { to { transform: translate(-50%,-50%) rotate(-360deg) } }
-        @keyframes recap-slide { to { transform: translateX(-50%) } }
         @keyframes recap-rise { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:none } }
         .recap-ring { animation: recap-spin 110s linear infinite }
         .recap-star { transform: translate(-50%,-50%); animation: recap-unspin 110s linear infinite }
         .recap-ring-rev { animation: recap-spin 150s linear infinite reverse }
         .recap-star-rev { transform: translate(-50%,-50%); animation: recap-unspin 150s linear infinite reverse }
         .recap-rays { animation: recap-spin 160s linear infinite reverse }
-        .recap-track { animation: recap-slide linear infinite }
-        .recap-track-rev { animation-direction: reverse }
-        .recap-row:hover .recap-track, .recap-row:focus-within .recap-track { animation-play-state: paused }
-        .recap-tile { transition: transform .35s ease, filter .35s ease }
-        .recap-tile:hover { transform: rotate(0deg) scale(1.05) !important; filter: brightness(1.08) }
+        .recap-reveal { opacity: 0; transform: translateY(34px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1) }
+        .recap-reveal.recap-seen { opacity: 1; transform: none }
+        .recap-fan { --gap: 30px }
+        .recap-card { transform: translate(-50%,-50%) translateX(calc(var(--o) * var(--gap))) rotate(calc(var(--o) * 6deg)); transition: transform .5s cubic-bezier(.2,.8,.2,1) }
+        .recap-fan:hover, .recap-fan:focus-within { --gap: 58px }
+        .recap-fan:hover .recap-card, .recap-fan:focus-within .recap-card { transform: translate(-50%,-54%) translateX(calc(var(--o) * var(--gap))) rotate(calc(var(--o) * 2.5deg)) }
+        .recap-card:hover, .recap-card:focus-visible { z-index: 20 !important; transform: translate(-50%,-58%) translateX(calc(var(--o) * var(--gap))) rotate(0deg) scale(1.08) !important }
+        @media (min-width: 640px) { .recap-fan { --gap: 40px } .recap-fan:hover, .recap-fan:focus-within { --gap: 84px } }
+        .recap-bead { animation: recap-pulse 3.2s ease-in-out infinite }
+        @keyframes recap-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(245,184,61,0.55), 0 4px 0 #9a6504 } 50% { box-shadow: 0 0 0 12px rgba(245,184,61,0), 0 4px 0 #9a6504 } }
         .recap-name { animation: recap-rise .45s ease both }
         @media (prefers-reduced-motion: reduce) {
-          .recap-ring, .recap-star, .recap-ring-rev, .recap-star-rev, .recap-rays, .recap-track, .recap-twinkle, .recap-name { animation: none !important }
-          .recap-row { overflow-x: auto }
+          .recap-ring, .recap-star, .recap-ring-rev, .recap-star-rev, .recap-rays, .recap-twinkle, .recap-name, .recap-bead { animation: none !important }
+          .recap-reveal { opacity: 1; transform: none; transition: none }
+          .recap-card { transition: none }
         }
       `}</style>
 
@@ -264,13 +267,23 @@ export default function FeastRecap() {
           <p className="text-xs font-bold uppercase tracking-[0.26em]" style={{ color: gold }}>
             Novena y fiesta · noviembre de {year}
           </p>
-          <h2 id="recap-title" className="font-display mt-3 bg-gradient-to-b from-[#fff3c4] via-[#f5c867] to-[#e0a11c] bg-clip-text text-4xl font-semibold leading-[1.1] sm:text-6xl" style={{ color: "transparent" }}>
+          <h1 id="recap-title" className="font-display mt-3 bg-gradient-to-b from-[#fff3c4] via-[#f5c867] to-[#e0a11c] bg-clip-text text-4xl font-semibold leading-[1.1] sm:text-6xl" style={{ color: "transparent" }}>
             Así vivió JMV Ecuador la Medalla Milagrosa
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed" style={{ color: soft }}>
-            Nueve días de camino y una fiesta. Estas son las comunidades y los jóvenes que la hicieron suya.
-          </p>
+          </h1>
         </header>
+
+        {/* Lo que se vivió, con palabras de la novena */}
+        <Reveal className="mx-auto mt-10 max-w-3xl text-center">
+          <p className="font-display text-2xl leading-snug sm:text-3xl" style={{ color: "#fff" }}>
+            {RECAP_MESSAGE.lead}
+          </p>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed" style={{ color: soft }}>
+            {RECAP_MESSAGE.body}
+          </p>
+          <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em]" style={{ color: gold }}>
+            {RECAP_MESSAGE.source}
+          </p>
+        </Reveal>
 
         {/* Los números del camino */}
         <div className="mx-auto mt-10 grid max-w-3xl grid-cols-2 gap-y-8 rounded-3xl px-2 py-7 sm:grid-cols-4" style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(245,200,103,0.3)" }}>
@@ -280,9 +293,64 @@ export default function FeastRecap() {
           <Count to={sky?.total ?? 0} label="medallas recibidas" />
         </div>
 
-        {/* Las doce estrellas: los jóvenes con su medalla giran alrededor de la Medalla */}
+        {/* El camino de los nueve días: una estación por día, con su frase y sus fotos */}
+        <div className="mt-20">
+          <div className="text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.24em]" style={{ color: gold }}>
+              La novena
+            </p>
+            <h2 className="font-display mt-2 text-3xl font-semibold sm:text-5xl">Nueve días, nueve caminos</h2>
+            {!PUBLICO && chosen.length === 0 && photos.length > 0 && (
+              <p className="mx-auto mt-3 max-w-xl text-sm" style={{ color: soft }}>
+                Aún no eliges fotos: ahora ves todas. En el admin de la fiesta, pestaña Fotos, marca «Portada» en las que quieras mostrar aquí.
+              </p>
+            )}
+          </div>
+
+          <ol className="relative mx-auto mt-12 max-w-5xl">
+            {/* El hilo dorado que une los nueve días */}
+            <span aria-hidden="true" className="absolute bottom-6 left-6 top-6 w-0.5 lg:left-1/2 lg:-ml-px" style={{ background: "linear-gradient(to bottom, transparent, rgba(245,200,103,0.75) 6%, rgba(245,200,103,0.75) 94%, transparent)" }} />
+            {fiesta.days
+              .filter((d) => d.dayNumber <= 9)
+              .map((d, i) => {
+                const suyas = mixed.filter((p) => p.dayNumber === d.dayNumber);
+                const izquierda = i % 2 === 0;
+                return (
+                  <li key={d.dayNumber} className="relative pb-14 pl-16 last:pb-0 lg:grid lg:grid-cols-2 lg:items-center lg:gap-x-24 lg:pl-0">
+                    <span aria-hidden="true" className="recap-bead absolute left-6 top-0 -ml-6 flex h-12 w-12 items-center justify-center rounded-full font-display text-xl font-bold lg:left-1/2 lg:top-1/2 lg:-mt-6" style={{ background: "linear-gradient(#ffd36e, #f0a81f)", color: "#3b2600", animationDelay: `${i * 0.35}s` }}>
+                      {d.dayNumber}
+                    </span>
+                    <Reveal className={izquierda ? "lg:order-1 lg:text-right" : "lg:order-2"}>
+                      <p className="text-xs font-bold uppercase tracking-[0.22em]" style={{ color: gold }}>
+                        Día {d.dayNumber}
+                      </p>
+                      <h3 className="font-display mt-1 text-2xl font-semibold sm:text-3xl">{d.title ?? `Día ${d.dayNumber}`}</h3>
+                      {RECAP_PHRASES[d.dayNumber] && (
+                        <p className="font-display mt-3 text-lg italic leading-relaxed" style={{ color: soft }}>
+                          «{RECAP_PHRASES[d.dayNumber]}»
+                        </p>
+                      )}
+                    </Reveal>
+                    <Reveal className={`mt-6 lg:mt-0 ${izquierda ? "lg:order-2" : "lg:order-1"}`}>
+                      {suyas.length > 0 && <Fan photos={suyas} onOpen={setOpen} />}
+                    </Reveal>
+                  </li>
+                );
+              })}
+          </ol>
+        </div>
+
+        {/* La fiesta: los jóvenes con su medalla giran alrededor de la Medalla */}
         {faces.length > 0 && (
-          <div className="mt-16 grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
+          <div className="mt-24 text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.24em]" style={{ color: gold }}>
+              27 de noviembre
+            </p>
+            <h2 className="font-display mt-2 text-3xl font-semibold sm:text-5xl">Y llegó la fiesta</h2>
+          </div>
+        )}
+        {faces.length > 0 && (
+          <div className="mt-8 grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
             <div className="text-center lg:order-2 lg:text-left">
               <p className="text-xs font-bold uppercase tracking-[0.24em]" style={{ color: gold }}>
                 {n > STARS ? "Las estrellas de la Medalla" : "Las doce estrellas"}
@@ -372,27 +440,6 @@ export default function FeastRecap() {
               </li>
             ))}
           </ul>
-        </div>
-      )}
-
-      {/* El mural: dos filas que pasan en sentidos opuestos */}
-      {mixed.length > 0 && (
-        <div className="mt-16">
-          <div className="mx-auto max-w-6xl px-4 text-center sm:px-6">
-            <p className="text-xs font-bold uppercase tracking-[0.24em]" style={{ color: gold }}>
-              El mural de las comunidades
-            </p>
-            <h3 className="font-display mt-2 text-3xl font-semibold sm:text-4xl">Así se rezó en cada rincón del país</h3>
-            {!PUBLICO && chosen.length === 0 && (
-              <p className="mx-auto mt-3 max-w-xl text-sm" style={{ color: soft }}>
-                Aún no eliges fotos: ahora ves todas. En el admin de la fiesta, pestaña Fotos, marca «Portada» en las que quieras mostrar aquí.
-              </p>
-            )}
-          </div>
-          <div className="mt-6 space-y-2 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
-            <Row photos={rowA} onOpen={setOpen} />
-            <Row photos={rowB.length ? rowB : rowA} reverse onOpen={setOpen} />
-          </div>
         </div>
       )}
 
