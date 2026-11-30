@@ -75,6 +75,8 @@ export interface NationalTrainingPayload {
   meetingUrl?: string;
   recordingUrl?: string;
   materials: TrainingMaterial[];
+  /** Temas de formación que desarrolla (slugs) */
+  themes?: string[];
   published?: boolean;
 }
 

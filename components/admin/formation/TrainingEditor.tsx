@@ -6,6 +6,7 @@ import { ExternalLink, FileUp, Link2, Plus, Save } from "lucide-react";
 import {
   createTrainingAPI,
   formationErrorMessage,
+  getThemesAPI,
   getTrainingAPI,
   materialFileUrl,
   updateTrainingAPI,
@@ -17,7 +18,7 @@ import LoadingSpinner from "@/components/admin/ui/LoadingSpinner";
 import SelectField from "@/components/admin/ui/SelectField";
 import TextareaField from "@/components/admin/ui/TextareaField";
 import PageHeader, { PageBody } from "@/components/admin/layout/PageHeader";
-import { MATERIAL_TYPES, type NationalTrainingPayload, type TrainingMaterial } from "@/types/formation";
+import { MATERIAL_TYPES, THEME_AXES, type NationalTrainingPayload, type Theme, type TrainingMaterial } from "@/types/formation";
 import { RowTools, Section, move, useToastRef } from "./shared";
 
 const MAX_MB = 50;
@@ -34,6 +35,7 @@ const empty = (): NationalTrainingPayload => ({
   meetingUrl: "",
   recordingUrl: "",
   materials: [],
+  themes: [],
   published: false,
 });
 
@@ -47,12 +49,17 @@ export default function TrainingEditor({ id }: { id?: string }) {
   const [uploading, setUploading] = useState<number | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const uploadIndex = useRef<number>(-1);
+  const [themeList, setThemeList] = useState<Theme[]>([]);
+
+  useEffect(() => {
+    getThemesAPI().then(setThemeList).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!id) return;
     getTrainingAPI(id)
       .then((t) => {
-        setForm({ ...t, speaker: t.speaker ?? "", description: t.description ?? "", meetingUrl: t.meetingUrl ?? "", recordingUrl: t.recordingUrl ?? "" });
+        setForm({ ...t, speaker: t.speaker ?? "", description: t.description ?? "", meetingUrl: t.meetingUrl ?? "", recordingUrl: t.recordingUrl ?? "", themes: t.themes ?? [] });
         setFecha(toLocalInput(t.startsAt));
       })
       .catch((e) => toast.current.error(formationErrorMessage(e, "No se pudo cargar la formación.")))
@@ -139,6 +146,38 @@ export default function TrainingEditor({ id }: { id?: string }) {
           <InputField label="Enlace para unirse" value={form.meetingUrl ?? ""} onChange={(e) => set("meetingUrl", e.target.value)} placeholder="https://meet.google.com/…" hint="Se muestra solo antes de la fecha." />
           <InputField label="Grabación" value={form.recordingUrl ?? ""} onChange={(e) => set("recordingUrl", e.target.value)} placeholder="https://youtube.com/…" hint="Cuando ya se realizó." />
         </div>
+        {/* Une la formación con «Quiero profundizar en…» de la app */}
+        <fieldset className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-4">
+          <legend className="px-1 text-sm font-semibold text-slate-800">Temas que desarrolla</legend>
+          <p className="text-xs text-slate-500">
+            Marca solo los que de verdad trata. En la app, la formación aparecerá dentro de esos temas («Formaciones sobre este tema») y, al abrir la formación, el joven verá esos temas para seguir profundizando.
+          </p>
+          {themeList.length === 0 ? (
+            <p className="text-xs text-slate-500">Cargando temas…</p>
+          ) : (
+            THEME_AXES.map((a) => {
+              const list = themeList.filter((t) => t.axis === a.id);
+              if (!list.length) return null;
+              const mine = form.themes ?? [];
+              return (
+                <div key={a.id}>
+                  <p className="mb-1 text-xs font-bold uppercase tracking-wide text-slate-500">{a.name}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {list.map((t) => {
+                      const on = mine.includes(t.slug);
+                      return (
+                        <label key={t.slug} className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold ${on ? "border-jmv-blue bg-jmv-blue text-white" : "border-slate-300 bg-white text-slate-700"}`}>
+                          <input type="checkbox" className="sr-only" checked={on} onChange={() => set("themes", on ? mine.filter((x) => x !== t.slug) : [...mine, t.slug])} />
+                          {t.name}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </fieldset>
         <label className="flex items-center gap-2 text-sm font-medium text-slate-800">
           <input type="checkbox" className="h-4 w-4" checked={Boolean(form.published)} onChange={(e) => set("published", e.target.checked)} />
           Publicada en la app
