@@ -13,7 +13,7 @@ import PageHeader, { PageBody } from "@/components/admin/layout/PageHeader";
 import type { Mood, MoodPayload } from "@/types/formation";
 import { PublishedBadge, useToastRef } from "./shared";
 
-const empty = (): MoodPayload => ({ name: "", icon: "", word: "", reference: "", prayer: "", displayOrder: 0, published: true });
+const empty = (): MoodPayload => ({ name: "", icon: "", word: "", reference: "", prayer: "", step: "", stepSource: "", displayOrder: 0, published: true });
 
 // "¿Cómo estás hoy?" en la pestaña Orar de la app: una palabra para cada estado de ánimo
 export default function MoodsManager() {
@@ -49,7 +49,7 @@ export default function MoodsManager() {
     if (!f.reference.trim()) return toast.current.error("Anota de dónde es la cita.");
     setSaving(true);
     try {
-      const payload: MoodPayload = { ...f, icon: f.icon?.trim() || undefined, prayer: f.prayer?.trim() || undefined, displayOrder: Number(f.displayOrder) || 0 };
+      const payload: MoodPayload = { ...f, icon: f.icon?.trim() || undefined, prayer: f.prayer?.trim() || undefined, step: f.step?.trim() || undefined, stepSource: f.stepSource?.trim() || undefined, displayOrder: Number(f.displayOrder) || 0 };
       if (editing.id) await updateMoodAPI(editing.id, payload);
       else await createMoodAPI(payload);
       toast.current.success("Guardado.");
@@ -107,6 +107,7 @@ export default function MoodsManager() {
                   <p className="text-xs text-slate-500">
                     {m.reference}
                     {m.prayer ? " · con oración" : ""}
+                    {m.step ? " · con paso para hoy" : ""}
                   </p>
                 </div>
                 <PublishedBadge published={m.published} />
@@ -114,7 +115,7 @@ export default function MoodsManager() {
                   size="sm"
                   variant="outline"
                   icon={<Pencil className="h-4 w-4" />}
-                  onClick={() => setEditing({ id: m.id, form: { name: m.name, icon: m.icon ?? "", word: m.word, reference: m.reference, prayer: m.prayer ?? "", displayOrder: m.displayOrder, published: m.published } })}
+                  onClick={() => setEditing({ id: m.id, form: { name: m.name, icon: m.icon ?? "", word: m.word, reference: m.reference, prayer: m.prayer ?? "", step: m.step ?? "", stepSource: m.stepSource ?? "", displayOrder: m.displayOrder, published: m.published } })}
                 >
                   Editar
                 </Button>
@@ -134,6 +135,8 @@ export default function MoodsManager() {
               <TextareaField label="La palabra" required rows={4} value={editing.form.word} onChange={(e) => setF("word", e.target.value)} hint="Un versículo o cita corta, copiada tal cual." />
               <InputField label="Referencia" required value={editing.form.reference} onChange={(e) => setF("reference", e.target.value)} placeholder="Ej. Salmo 34, 19" />
               <TextareaField label="Oración breve (opcional)" rows={4} value={editing.form.prayer ?? ""} onChange={(e) => setF("prayer", e.target.value)} />
+              <TextareaField label="Un paso para hoy (opcional)" rows={2} value={editing.form.step ?? ""} onChange={(e) => setF("step", e.target.value)} hint="Una sola cosa concreta y pequeña que el joven pueda hacer hoy. Una o dos frases." />
+              <InputField label="En qué se apoya ese paso (opcional)" value={editing.form.stepSource ?? ""} onChange={(e) => setF("stepSource", e.target.value)} placeholder="Ej. «…cita…». San Ignacio de Loyola, Ejercicios Espirituales, 318" hint="La cita, copiada tal cual, y de dónde es." />
               <div className="grid gap-4 sm:grid-cols-[140px_1fr] sm:items-end">
                 <InputField label="Orden" type="number" value={String(editing.form.displayOrder ?? 0)} onChange={(e) => setF("displayOrder", Number(e.target.value))} />
                 <label className="flex items-center gap-2 pb-2 text-sm font-medium text-slate-800">

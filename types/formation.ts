@@ -232,14 +232,20 @@ export interface MoodPayload {
   word: string;
   reference: string;
   prayer?: string;
+  /** «Un paso para hoy»: una cosa concreta que puede hacer */
+  step?: string;
+  /** En qué se apoya ese paso (cita y referencia) */
+  stepSource?: string;
   displayOrder?: number;
   published?: boolean;
 }
 
-export interface Mood extends Omit<MoodPayload, "icon" | "prayer"> {
+export interface Mood extends Omit<MoodPayload, "icon" | "prayer" | "step" | "stepSource"> {
   id: string;
   icon?: string | null;
   prayer?: string | null;
+  step?: string | null;
+  stepSource?: string | null;
   displayOrder: number;
   published: boolean;
 }
