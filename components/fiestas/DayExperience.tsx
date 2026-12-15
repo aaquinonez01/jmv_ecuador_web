@@ -43,6 +43,7 @@ import { FEAST_ACCEPT } from "@/lib/fiestas/feast-medalla";
 import FiestaSymbol from "./FiestaSymbol";
 import RichText from "./RichText";
 import CaminoStory from "./camino/CaminoStory";
+import { Figura, GOLD_WRAP, RegaloCerrado, WRAPS } from "./navidad/Regalo";
 import type { Stage } from "@/lib/fiestas/camino";
 import { Confetti, FiestaButton, FiestaStyles, Glass, Sheet } from "./ui";
 
@@ -318,15 +319,31 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
               {answered ? "Ganaste" : "Hoy puedes ganar"}: <strong>{piece.name}</strong>
             </p>
           </div>
-          <div className="mx-auto w-[130px] sm:w-[150px]">
-            <FiestaSymbol
-              fiesta={fiesta}
-              earned={earned}
-              initialFace={piece.face === "back" ? "back" : "front"}
-              showFlip={false}
-              key={piece.face}
-            />
-          </div>
+          {fiesta.slug.startsWith("navidad") ? (
+            // Navidad: el regalo del día (cerrado hasta responder; abierto, con la figura que trae)
+            <div className="mx-auto w-[150px] sm:w-[170px]">
+              {answered ? (
+                <Figura layer={summary?.layerImage} />
+              ) : (
+                <RegaloCerrado
+                  wrap={next ? WRAPS[(dayNumber - 1) % WRAPS.length] : GOLD_WRAP}
+                  label={String(Number(day.date.slice(8, 10)))}
+                  shake
+                  star={!next}
+                />
+              )}
+            </div>
+          ) : (
+            <div className="mx-auto w-[130px] sm:w-[150px]">
+              <FiestaSymbol
+                fiesta={fiesta}
+                earned={earned}
+                initialFace={piece.face === "back" ? "back" : "front"}
+                showFlip={false}
+                key={piece.face}
+              />
+            </div>
+          )}
         </header>
 
         {/* Día de la fiesta: portada festiva, el cielo y el recuerdo de todos */}
