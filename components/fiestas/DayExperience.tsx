@@ -83,6 +83,8 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
   const [toast, setToast] = useState("");
   const [sharing, setSharing] = useState(false);
   const [feast, setFeast] = useState(false);
+  /** Resalta el propósito cuando se llega a él desde la celebración */
+  const [flashPurpose, setFlashPurpose] = useState(false);
 
   const load = useCallback(async () => {
     const [fiesta, m] = await Promise.all([getFiesta(slug).catch(() => null), getMe(slug)]);
@@ -228,6 +230,17 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
     } finally {
       setPurposeBusy(false);
     }
+  };
+
+  /** Al cerrar la celebración se baja al propósito (muchos lo saltaban y se quedaban en las respuestas) */
+  const closeCelebration = () => {
+    setCelebrate(false);
+    if (!day.purpose || result?.purposeDone) return;
+    setTimeout(() => {
+      document.getElementById("proposito")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setFlashPurpose(true);
+      setTimeout(() => setFlashPurpose(false), 2600);
+    }, 250);
   };
 
   const share = async () => {
@@ -649,10 +662,11 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
 
         {/* Propósito */}
         {day.purpose && (
-          <section className="mt-10">
+          <section id="proposito" className="mt-10 scroll-mt-24">
             <div
               className={cn(
-                "rounded-3xl border p-6 sm:p-8",
+                "rounded-3xl border p-6 transition-shadow sm:p-8",
+                flashPurpose && "animate-pulse ring-4 ring-[#ffd36e]",
                 result?.purposeDone
                   ? "border-[#2fa36b]/60 bg-[#2fa36b]/15"
                   : "border-white/15 bg-gradient-to-br from-[#d3302f]/20 to-transparent shadow-[0_18px_40px_-22px_rgba(211,48,47,0.6)]",
@@ -699,7 +713,7 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
       </div>
 
       {/* Celebración: pieza ganada */}
-      <Sheet open={celebrate} onClose={() => setCelebrate(false)} title={medal ? "¡Nueva pieza!" : "¡Lo lograste!"}>
+      <Sheet open={celebrate} onClose={closeCelebration} title={medal ? "¡Nueva pieza!" : "¡Lo lograste!"}>
         <div className="text-center">
           <div className="mx-auto w-48">
             <FiestaSymbol fiesta={fiesta} earned={earned} highlight={day.piece} initialFace={piece.face === "back" ? "back" : "front"} showFlip={false} />
@@ -709,13 +723,20 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
           <p className="mt-2 text-white/75">
             {result?.correct}/{result?.total} correctas · <strong className="text-[#f5c867]">+{result?.points} puntos</strong>
           </p>
+          {day.purpose && !result?.purposeDone && (
+            <p className="mt-4 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/85">
+              Te falta lo más importante: <strong className="text-[#ffb4b3]">tu propósito del día</strong> ❤️
+            </p>
+          )}
           <div className="mt-6 grid gap-3">
-            <FiestaButton tone="gold" onClick={share} disabled={sharing}>
+            {day.purpose && !result?.purposeDone && (
+              <FiestaButton tone="red" onClick={closeCelebration}>
+                <HandHeart className="h-5 w-5" /> Seguir con mi propósito
+              </FiestaButton>
+            )}
+            <FiestaButton tone={day.purpose && !result?.purposeDone ? "glass" : "gold"} onClick={share} disabled={sharing}>
               {sharing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Share2 className="h-5 w-5" />}
               Compartir en mi estado
-            </FiestaButton>
-            <FiestaButton tone="glass" onClick={() => setCelebrate(false)}>
-              Ver mis respuestas
             </FiestaButton>
           </div>
         </div>

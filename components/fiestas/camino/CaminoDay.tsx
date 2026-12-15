@@ -443,7 +443,15 @@ export default function CaminoDay({ slug, dayNumber }: { slug: string; dayNumber
       </div>
 
       {/* Celebración: nivel completado */}
-      <Sheet open={celebrate} onClose={() => setCelebrate(false)} title={day.dayType === "meta" ? "¡Llegaste a Jerusalén!" : "¡Nivel completado!"}>
+      <Sheet
+        open={celebrate}
+        onClose={() => {
+          // Al cerrar, baja a la siguiente estrella que falta (orar o actuar)
+          setCelebrate(false);
+          const target = !result?.prayerDone ? "orar" : !result?.purposeDone ? "actuar" : null;
+          if (target) setTimeout(() => document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
+        }}
+        title={day.dayType === "meta" ? "¡Llegaste a Jerusalén!" : "¡Nivel completado!"}>
         <div className="text-center">
           <p className="text-6xl" aria-hidden="true">
             {big && day.pieceIcon ? day.pieceIcon : stage.emoji}
