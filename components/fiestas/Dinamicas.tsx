@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, CalendarDays, Clock, Footprints, Heart, Sparkles, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock, Footprints, Heart, Lock, Sparkles, Users } from "lucide-react";
 import type { DinamicaItem } from "@/lib/fiestas/server";
 import { daysBetween } from "@/lib/fiestas/pieces";
 import { DesertHorizon } from "./camino/CaminoBackdrop";
-import Medal from "./Medal";
+import dynamic from "next/dynamic";
+
+// La Medalla se dibuja solo en el navegador (su brillo depende de la pantalla y no coincide con el servidor)
+const Medal = dynamic(() => import("./Medal"), { ssr: false });
 
 // Página /dinamicas: todas las dinámicas publicadas (novenas, caminos…), en curso arriba,
 // luego las próximas y al final las ya vividas. Cada tipo tiene su propio color.
@@ -23,6 +26,8 @@ const fmt = (d: string, withYear = false) =>
 function statusOf(f: DinamicaItem, today: string): Status {
   const start = f.startDate ?? f.feastDate;
   const end = f.endDate ?? f.feastDate;
+  // Oculta: se anuncia como próxima mientras no termine; después, cerrada
+  if (!f.published) return today > end ? "past" : "soon";
   if (today < start) return "soon";
   if (today > end) return "past";
   return "live";
@@ -40,6 +45,12 @@ const THEME = {
     bg: "radial-gradient(120% 90% at 70% 10%, #1d4e8a 0%, #0f2547 50%, #070d1d 100%)",
     glow: "#5b8dd6",
     kind: "Novena",
+    icon: Sparkles,
+  },
+  navidad: {
+    bg: "linear-gradient(160deg, #9b2335 0%, #5c1424 42%, #0f2547 100%)",
+    glow: "#ffd36e",
+    kind: "Novena de Navidad",
     icon: Sparkles,
   },
   layers: {
@@ -149,25 +160,36 @@ function Group({ title, hint, dot, children }: { title: string; hint: string; do
 }
 
 function Card({ f, status, today, big = false, i }: { f: DinamicaItem; status: Status; today: string; big?: boolean; i: number }) {
-  const theme = THEME[f.symbolKind] ?? THEME.layers;
+  const theme = isNavidad(f) ? THEME.navidad : (THEME[f.symbolKind] ?? THEME.layers);
   const start = f.startDate ?? f.feastDate;
   const end = f.endDate ?? f.feastDate;
   const dayNow = status === "live" ? Math.min(f.dayCount, daysBetween(start, today) + 1) : 0;
   const startsIn = daysBetween(today, start);
   const sameYear = start.slice(0, 4) === end.slice(0, 4);
   const dates = start === end ? fmt(start, true) : `${fmt(start, !sameYear)} – ${fmt(end, true)}`;
-  const kind = f.symbolKind === "medal" ? "Novena" : f.symbolKind === "path" ? `Camino de ${f.dayCount} días` : theme.kind;
+  const kind = isNavidad(f) ? theme.kind : f.symbolKind === "medal" ? "Novena" : f.symbolKind === "path" ? `Camino de ${f.dayCount} días` : theme.kind;
   const href = `/fiestas/${f.slug}`;
   const recap = status === "past" && f.recapPublic && f.symbolKind === "medal" ? `${href}/recuerdo` : null;
+  const hidden = !f.published;
+  const closed = hidden && status === "past";
 
-  const badge =
-    status === "live"
+  const badge = hidden
+    ? closed
+      ? { text: "Cerrada", bg: "rgba(0,0,0,0.4)" }
+      : { text: "Próximamente", bg: "#c98a12" }
+    : status === "live"
       ? { text: `En curso · día ${dayNow} de ${f.dayCount}`, bg: "#2fa36b" }
       : status === "soon"
         ? { text: startsIn === 1 ? "Empieza mañana" : `Empieza en ${startsIn} días`, bg: "#c98a12" }
         : { text: "Ya la vivimos", bg: "rgba(255,255,255,0.18)" };
 
-  const cta = status === "live" ? "Entrar ahora" : status === "soon" ? "Conocer y prepararme" : recap ? "Ver el recuerdo" : "Volver a vivirla";
+  const cta = hidden
+    ? closed
+      ? "Esta dinámica ya se cerró"
+      : startsIn > 0
+        ? `Se abre el ${fmt(start, true)}`
+        : "Muy pronto podrás entrar"
+    : status === "live" ? "Entrar ahora" : status === "soon" ? "Conocer y prepararme" : recap ? "Ver el recuerdo" : "Volver a vivirla";
 
   return (
     <motion.article
@@ -175,11 +197,12 @@ function Card({ f, status, today, big = false, i }: { f: DinamicaItem; status: S
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ delay: (i % 3) * 0.06 }}
-      whileHover={{ y: -4 }}
-      className="group relative overflow-hidden rounded-[2rem] text-white shadow-[0_6px_0_rgba(0,0,0,0.18),0_24px_50px_-24px_rgba(0,0,0,0.6)]"
+      whileHover={hidden ? undefined : { y: -4 }}
+      className={`group relative overflow-hidden rounded-[2rem] text-white shadow-[0_6px_0_rgba(0,0,0,0.18),0_24px_50px_-24px_rgba(0,0,0,0.6)] ${closed ? "opacity-80 grayscale-[45%]" : ""}`}
       style={{ background: theme.bg }}
     >
-      <Link href={recap ?? href} className="absolute inset-0 z-20" aria-label={`${cta}: ${f.title}`} />
+      {/* Las ocultas no llevan enlace: todavía no se puede entrar (o ya se cerró) */}
+      {!hidden && <Link href={recap ?? href} className="absolute inset-0 z-20" aria-label={`${cta}: ${f.title}`} />}
       <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full blur-3xl" style={{ background: `${theme.glow}55` }} />
 
       <div className={big ? "grid items-center gap-6 p-6 sm:p-8 md:grid-cols-[1.3fr_0.7fr]" : "flex h-full flex-col p-6"}>
@@ -217,13 +240,19 @@ function Card({ f, status, today, big = false, i }: { f: DinamicaItem; status: S
           </div>
 
           {!big && <div className="flex-1" />}
-          <span
-            className={`mt-6 inline-flex min-h-12 w-fit items-center gap-2 rounded-2xl px-5 font-semibold shadow-[0_4px_0_rgba(0,0,0,0.3)] transition group-hover:gap-3 ${
-              status === "past" ? "border border-white/30 bg-white/10" : "bg-gradient-to-b from-[#ffd36e] to-[#f0a81f] text-[#3b2600]"
-            }`}
-          >
-            {cta} <ArrowRight className="h-5 w-5" aria-hidden="true" />
-          </span>
+          {hidden ? (
+            <span className="mt-6 inline-flex min-h-12 w-fit items-center gap-2 rounded-2xl border border-dashed border-white/40 bg-black/20 px-5 font-semibold text-white/90">
+              <Lock className="h-4 w-4" aria-hidden="true" /> {cta}
+            </span>
+          ) : (
+            <span
+              className={`mt-6 inline-flex min-h-12 w-fit items-center gap-2 rounded-2xl px-5 font-semibold shadow-[0_4px_0_rgba(0,0,0,0.3)] transition group-hover:gap-3 ${
+                status === "past" ? "border border-white/30 bg-white/10" : "bg-gradient-to-b from-[#ffd36e] to-[#f0a81f] text-[#3b2600]"
+              }`}
+            >
+              {cta} <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            </span>
+          )}
         </div>
 
         {big && <Art f={f} big className="order-first mx-auto h-44 w-full max-w-sm sm:h-56 md:order-none md:h-64" />}
@@ -231,6 +260,9 @@ function Card({ f, status, today, big = false, i }: { f: DinamicaItem; status: S
     </motion.article>
   );
 }
+
+/** Las novenas de Navidad (navidad-2026, navidad-2027…) tienen su color y el pesebre completo */
+const isNavidad = (f: DinamicaItem) => f.slug.startsWith("navidad");
 
 /** El arte de cada dinámica: la Medalla, el desierto con la cruz o su imagen */
 function Art({ f, className = "", big = false }: { f: DinamicaItem; className?: string; big?: boolean }) {
@@ -240,6 +272,11 @@ function Art({ f, className = "", big = false }: { f: DinamicaItem; className?: 
       <div className={big ? "order-first mx-auto w-40 md:order-none md:w-52" : "mx-auto mb-4 w-24"}>
         <Medal earned={MEDAL_ALL} showFlip={false} />
       </div>
+    );
+  if (isNavidad(f))
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/fiestas/navidad/completo.svg" alt="El pesebre completo" className={`object-contain ${className}`} />
     );
   if (f.symbolKind === "path")
     return (

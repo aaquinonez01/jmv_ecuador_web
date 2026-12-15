@@ -22,6 +22,8 @@ export interface DinamicaItem {
   symbolName: string | null;
   symbolImage: string | null;
   recapPublic: boolean;
+  /** Visible en la web; las ocultas se muestran como «Próximamente» o «Cerrada», sin enlace */
+  published: boolean;
   startDate: string | null;
   endDate: string | null;
   dayCount: number;
@@ -29,7 +31,7 @@ export interface DinamicaItem {
   comunidades: number;
 }
 
-/** Todas las dinámicas publicadas (página /dinamicas) */
+/** Todas las dinámicas, también las ocultas (página /dinamicas) */
 export async function fetchDinamicas(): Promise<{ today: string; fiestas: DinamicaItem[] } | null> {
   const res = await ssrFetch(`/fiestas`, { revalidate: 60 });
   if (!res) return null;

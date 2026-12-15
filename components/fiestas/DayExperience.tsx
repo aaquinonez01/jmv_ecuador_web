@@ -42,6 +42,8 @@ import Medal from "./Medal";
 import { FEAST_ACCEPT } from "@/lib/fiestas/feast-medalla";
 import FiestaSymbol from "./FiestaSymbol";
 import RichText from "./RichText";
+import CaminoStory from "./camino/CaminoStory";
+import type { Stage } from "@/lib/fiestas/camino";
 import { Confetti, FiestaButton, FiestaStyles, Glass, Sheet } from "./ui";
 
 type Load =
@@ -440,10 +442,17 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
               <h2 className="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-[0.2em] text-[#f5c867]">
                 <BookOpen className="h-4 w-4" aria-hidden="true" /> El camino de hoy
               </h2>
-              <div className="text-[17px]">
-                <RichText text={day.theme} />
-              </div>
-              {day.source && <p className="mt-5 text-xs text-white/50">Fuente: {day.source}</p>}
+              {medal ? (
+                <>
+                  <div className="text-[17px]">
+                    <RichText text={day.theme} />
+                  </div>
+                  {day.source && <p className="mt-5 text-xs text-white/50">Fuente: {day.source}</p>}
+                </>
+              ) : (
+                // Las demás fiestas (p. ej. la novena de Navidad) se leen como una historia por capítulos
+                <CaminoStory text={day.theme} stage={storyStage(fiesta.slug)} source={day.source} />
+              )}
             </Glass>
           </motion.section>
         )}
@@ -753,6 +762,22 @@ function DayLink({ slug, d, dir, preview = false }: { slug: string; d: FiestaPub
     </span>
   );
   return open ? <Link href={`/fiestas/${slug}/dia/${d.dayNumber}`}>{inner}</Link> : inner;
+}
+
+/** Colores de la historia del día para las fiestas que no son la Medalla */
+function storyStage(slug: string): Stage {
+  const navidad = slug.startsWith("navidad");
+  return {
+    id: "fiesta",
+    name: "",
+    emoji: navidad ? "⭐" : "✨",
+    motto: "",
+    from: navidad ? "#5c1424" : "#0f2547",
+    to: navidad ? "#9b2335" : "#1d4e8a",
+    path: "#fff",
+    ink: "#fff",
+    decor: [],
+  };
 }
 
 export function AdminBanner({ children }: { children?: React.ReactNode }) {
