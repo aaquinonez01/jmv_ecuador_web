@@ -489,6 +489,7 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
                   stage={storyStage(fiesta.slug)}
                   source={day.source}
                   figure={summary?.layerImage ? { url: summary.layerImage, name: piece.name } : null}
+                  signature={`${fiesta.title} · JMV Ecuador`}
                 />
               )}
             </Glass>

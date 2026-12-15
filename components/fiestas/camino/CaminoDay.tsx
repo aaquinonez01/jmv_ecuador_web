@@ -301,7 +301,7 @@ export default function CaminoDay({ slug, dayNumber }: { slug: string; dayNumber
             <h2 className="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-[0.2em] text-[#f5c867]">
               <BookOpen className="h-4 w-4" aria-hidden="true" /> {day.dayType === "viacrucis" ? "Vía Crucis" : big ? "El Evangelio del oasis" : "El camino de hoy"}
             </h2>
-            <CaminoStory text={day.theme} stage={stage} source={day.source} />
+            <CaminoStory text={day.theme} stage={stage} source={day.source} signature={`${state.fiesta.title} · JMV Ecuador`} />
           </motion.section>
         )}
 

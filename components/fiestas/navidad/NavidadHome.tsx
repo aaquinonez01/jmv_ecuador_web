@@ -253,7 +253,11 @@ export default function NavidadHome({ initial }: { initial: FiestaPublic }) {
       </section>
       <section className="mx-auto max-w-5xl px-4 pb-20">
         <Title icon={Camera} kicker="Así lo vivimos" title="La novena en las comunidades" />
-        <Mural slug={slug} days={fiesta.days} onNeedAuth={() => setAuth("registro")} refreshKey={refresh} isAdmin={isAdmin} generic noDays />
+        <Mural slug={slug} days={fiesta.days} onNeedAuth={() => setAuth("registro")} refreshKey={refresh} isAdmin={isAdmin}
+          generic
+          noDays
+          emptyHint="El responsable de cada comunidad sube aquí las fotos de cómo están viviendo la novena: el pesebre, la oración, los villancicos y el servicio."
+        />
         {me && (
           <div className="mt-8 text-center">
             <FiestaButton

@@ -112,7 +112,10 @@ export default function CaminoStory({
   stage,
   source,
   figure,
+  signature,
 }: {
+  /** Con qué firma se comparte la frase del día («— Novena de Navidad · JMV Ecuador») */
+  signature?: string;
   text: string;
   stage: Stage;
   source?: string | null;
@@ -171,7 +174,7 @@ export default function CaminoStory({
           case "ask":
             return <Ask key={i} text={b.text} />;
           case "quote":
-            return <QuotePoster key={i} text={b.text} stage={stage} />;
+            return <QuotePoster key={i} text={b.text} stage={stage} signature={signature} />;
           default:
             return (
               <motion.p key={i} {...reveal} className="text-[17px] leading-relaxed text-white/90">
@@ -293,10 +296,10 @@ function Station({ b, last }: { b: Extract<Block, { kind: "station" }>; last: bo
   );
 }
 
-function QuotePoster({ text, stage }: { text: string; stage: Stage }) {
+function QuotePoster({ text, stage, signature }: { text: string; stage: Stage; signature?: string }) {
   const [done, setDone] = useState(false);
   const share = async () => {
-    const msg = `${text}\n\n— Mi camino de Cuaresma con JMV Ecuador`;
+    const msg = `${text}\n\n— ${signature ?? "JMV Ecuador"}`;
     try {
       if (navigator.share) await navigator.share({ text: msg });
       else {

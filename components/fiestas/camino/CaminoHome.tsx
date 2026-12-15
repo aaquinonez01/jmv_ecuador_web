@@ -281,7 +281,11 @@ export default function CaminoHome({ initial }: { initial: FiestaPublic }) {
       <section id="mural" className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-24">
         <SectionTitle kicker="Mural" title="¿Cómo estamos viviendo la Cuaresma?" icon={Camera} />
         <p className="-mt-3 mb-6 text-white/70">Las fotos de los jóvenes y de las comunidades, compartidas los viernes de Vía Crucis y los domingos.</p>
-        <Mural slug={slug} days={fiesta.days} onNeedAuth={() => setAuth("registro")} refreshKey={refresh} isAdmin={isAdmin} generic noDays />
+        <Mural slug={slug} days={fiesta.days} onNeedAuth={() => setAuth("registro")} refreshKey={refresh} isAdmin={isAdmin}
+          generic
+          noDays
+          emptyHint="Los viernes de Vía Crucis y los domingos, cada joven puede compartir aquí cómo está viviendo la Cuaresma."
+        />
       </section>
 
       <AuthDialog

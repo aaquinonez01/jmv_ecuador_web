@@ -34,6 +34,7 @@ export default function Mural({
   isAdmin = false,
   generic = false,
   noDays = false,
+  emptyHint,
 }: {
   slug: string;
   days: FiestaDaySummary[];
@@ -45,6 +46,8 @@ export default function Mural({
   generic?: boolean;
   /** Mural general (p. ej. «¿Cómo estamos viviendo la Cuaresma?»): sin filtrar ni agrupar por día */
   noDays?: boolean;
+  /** Texto cuando aún no hay fotos (cada dinámica dice cuándo y quién las sube) */
+  emptyHint?: string;
 }) {
   const [day, setDay] = useState<number | undefined>(undefined);
   const [photos, setPhotos] = useState<FiestaPhoto[] | null>(null);
@@ -164,9 +167,11 @@ export default function Mural({
           <Camera className="mx-auto mb-3 h-10 w-10 text-[#f5c867]" aria-hidden="true" />
           <p className="font-semibold text-white">Todavía no hay fotos {day ? "de este día" : ""}</p>
           <p className="mt-1 text-sm text-white/65">
-            {noDays
-              ? "Los viernes de Vía Crucis y los domingos, cada joven puede compartir aquí cómo está viviendo este tiempo."
-              : generic
+            {emptyHint
+              ? emptyHint
+              : noDays
+                ? "El responsable de cada comunidad sube aquí las fotos de cómo lo están viviendo."
+                : generic
                 ? "El responsable de cada comunidad sube cómo lo vivieron." : "El responsable de cada comunidad sube cómo vivieron la novena, el triduo o la fiesta."}
           </p>
         </div>
