@@ -26,6 +26,7 @@ const navigation: NavItem[] = [
     ],
   },
   { name: "Actividades", href: "/actividades" },
+  { name: "Dinámicas", href: "/dinamicas" },
   { name: "Comunidad", href: "/blog" },
   { name: "Contacto", href: "/contacto" },
 ];

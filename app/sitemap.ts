@@ -12,6 +12,7 @@ export const revalidate = 3600;
 const routes = [
   "",
   "/actividades",
+  "/dinamicas",
   "/biblioteca",
   "/blog",
   "/calendario",
