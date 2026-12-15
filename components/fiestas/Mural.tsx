@@ -33,6 +33,7 @@ export default function Mural({
   refreshKey,
   isAdmin = false,
   generic = false,
+  noDays = false,
 }: {
   slug: string;
   days: FiestaDaySummary[];
@@ -42,6 +43,8 @@ export default function Mural({
   isAdmin?: boolean;
   /** Fiestas sin novena: el texto no habla de novena ni triduo */
   generic?: boolean;
+  /** Mural general (p. ej. «¿Cómo estamos viviendo la Cuaresma?»): sin filtrar ni agrupar por día */
+  noDays?: boolean;
 }) {
   const [day, setDay] = useState<number | undefined>(undefined);
   const [photos, setPhotos] = useState<FiestaPhoto[] | null>(null);
@@ -78,12 +81,16 @@ export default function Mural({
   }, [photos]);
 
   const album = albums.find((a) => a.comunidad === openAlbum) ?? null;
-  // Dentro del álbum: del primer día al último
+  // Dentro del álbum: del primer día al último (o, sin días, de la más nueva a la más antigua)
   const albumPhotos = useMemo(
-    () => [...(album?.photos ?? [])].sort((a, b) => a.dayNumber - b.dayNumber || a.createdAt.localeCompare(b.createdAt)),
-    [album],
+    () =>
+      [...(album?.photos ?? [])].sort((a, b) =>
+        noDays ? b.createdAt.localeCompare(a.createdAt) : a.dayNumber - b.dayNumber || a.createdAt.localeCompare(b.createdAt),
+      ),
+    [album, noDays],
   );
   const albumDays = useMemo(() => {
+    if (noDays) return [{ dayNumber: 0, label: "", items: albumPhotos.map((p, i) => ({ p, i })) }];
     const out: { dayNumber: number; label: string; items: { p: FiestaPhoto; i: number }[] }[] = [];
     albumPhotos.forEach((p, i) => {
       const last = out.at(-1);
@@ -91,7 +98,7 @@ export default function Mural({
       else out.push({ dayNumber: p.dayNumber, label: p.label, items: [{ p, i }] });
     });
     return out;
-  }, [albumPhotos]);
+  }, [albumPhotos, noDays]);
 
   const toggle = async (p: FiestaPhoto, emoji: Reaction) => {
     if (!hasSession()) return onNeedAuth();
@@ -126,6 +133,7 @@ export default function Mural({
 
   return (
     <div>
+      {!noDays && (
       <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         {[{ dayNumber: undefined as number | undefined, label: "Todos" }, ...opened].map((d) => (
           <button
@@ -143,6 +151,7 @@ export default function Mural({
           </button>
         ))}
       </div>
+      )}
 
       {photos === null ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -155,7 +164,10 @@ export default function Mural({
           <Camera className="mx-auto mb-3 h-10 w-10 text-[#f5c867]" aria-hidden="true" />
           <p className="font-semibold text-white">Todavía no hay fotos {day ? "de este día" : ""}</p>
           <p className="mt-1 text-sm text-white/65">
-            {generic ? "El responsable de cada comunidad sube cómo lo vivieron." : "El responsable de cada comunidad sube cómo vivieron la novena, el triduo o la fiesta."}
+            {noDays
+              ? "Los viernes de Vía Crucis y los domingos, cada joven puede compartir aquí cómo está viviendo este tiempo."
+              : generic
+                ? "El responsable de cada comunidad sube cómo lo vivieron." : "El responsable de cada comunidad sube cómo vivieron la novena, el triduo o la fiesta."}
           </p>
         </div>
       ) : (
@@ -197,7 +209,7 @@ export default function Mural({
                   <p className="text-sm font-bold leading-tight text-white">{a.comunidad}</p>
                   <p className="text-xs text-white/60">
                     {a.photos.length} {a.photos.length === 1 ? "foto" : "fotos"}
-                    {!day && ` · ${a.days} ${a.days === 1 ? "día" : "días"}`}
+                    {!day && !noDays && ` · ${a.days} ${a.days === 1 ? "día" : "días"}`}
                     {a.reactions > 0 && ` · ${a.reactions} ❤`}
                   </p>
                   <p className="text-xs font-semibold text-[#f5c867]">Ver álbum →</p>
@@ -216,7 +228,7 @@ export default function Mural({
             </p>
             {albumDays.map((g) => (
               <section key={g.dayNumber}>
-                <h4 className="mb-2 text-sm font-bold text-white">{g.label}</h4>
+                {g.label && <h4 className="mb-2 text-sm font-bold text-white">{g.label}</h4>}
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {g.items.map(({ p, i }) => (
                     <figure key={p.id} className="relative overflow-hidden rounded-2xl border border-white/15 bg-white/[0.06]">
@@ -234,7 +246,7 @@ export default function Mural({
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={thumb(p.url, 500)}
-                          alt={p.caption ?? `Foto de ${p.comunidad}, ${p.label}`}
+                          alt={p.caption ?? (noDays ? `Foto de ${p.comunidad}` : `Foto de ${p.comunidad}, ${p.label}`)}
                           loading="lazy"
                           className="aspect-square w-full object-cover"
                         />

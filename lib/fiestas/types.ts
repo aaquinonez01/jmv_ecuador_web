@@ -6,6 +6,12 @@ export type DayState = "locked" | "open" | "soon";
 export type FiestaMode = "novena" | "triduo" | "dia";
 export type Reaction = "pray" | "heart" | "fire";
 export type PhotoStatus = "pending" | "approved" | "rejected";
+/** Tipo de día de un camino: los especiales valen más y piden foto */
+export type DayType = "normal" | "ceniza" | "viacrucis" | "oasis" | "meta";
+/** Opción múltiple, verdadero/falso, completar la frase u ordenar */
+export type QuestionType = "choice" | "truefalse" | "fill" | "order";
+/** Respuesta: índice elegido o, en las de ordenar, los textos en el orden elegido */
+export type Answer = number | string[];
 
 export interface FiestaDaySummary {
   dayNumber: number;
@@ -15,6 +21,10 @@ export interface FiestaDaySummary {
   /** Símbolo por capas: nombre e imagen de lo que se gana este día */
   pieceName?: string | null;
   layerImage?: string | null;
+  /** Camino: emoji del objeto que se gana, zona del mapa y tipo de día */
+  pieceIcon?: string | null;
+  stage?: string | null;
+  dayType?: DayType;
   state: DayState;
   isToday: boolean;
   title: string | null;
@@ -31,6 +41,8 @@ export interface FiestaPublic {
   feastDate: string;
   /** La página de recuerdo ya es pública (se decide en el admin) */
   recapPublic?: boolean;
+  /** Los días se recorren en orden */
+  sequential?: boolean;
   /** Qué se arma al completar los días (si falta, es la Medalla) */
   symbol?: FiestaSymbolInfo | null;
   today: string;
@@ -52,7 +64,24 @@ export interface FiestaDayContent {
   prayer: string | null;
   purpose: string | null;
   source: string | null;
-  questions: { id: string; prompt: string; options: string[] }[];
+  pieceIcon?: string | null;
+  stage?: string | null;
+  dayType?: DayType;
+  /** Pregunta para el diario privado */
+  journalPrompt?: string | null;
+  /** «Lo que viene» */
+  teaser?: string | null;
+  /** Reto de foto del día especial */
+  photoChallenge?: string | null;
+  /** Cada joven puede subir su foto este día */
+  photoDay?: boolean;
+  questions: { id: string; type?: QuestionType; prompt: string; options: string[] }[];
+}
+
+export interface MyDayPhoto {
+  id: string;
+  url: string;
+  caption: string | null;
 }
 
 export interface DayResult {
@@ -62,13 +91,19 @@ export interface DayResult {
   points?: number;
   onTime?: boolean;
   purposeDone: boolean;
+  prayerDone?: boolean;
+  journal?: string | null;
+  photoDone?: boolean;
+  myPhoto?: MyDayPhoto | null;
   questions?: {
     id: string;
+    type?: QuestionType;
     prompt: string;
+    /** En las de ordenar: en el orden correcto */
     options: string[];
     correctIndex: number;
     explanation: string | null;
-    yours: number | null;
+    yours: Answer | null;
   }[];
 }
 
@@ -83,8 +118,12 @@ export interface FiestaMe {
     correct: number;
     total: number;
     purposeDone: boolean;
+    prayerDone?: boolean;
+    photoDone?: boolean;
     points: number;
   }[];
+  /** Días completados (para avanzar en un camino en orden) */
+  completed?: number[];
 }
 
 export interface FiestaRanking {
@@ -111,6 +150,8 @@ export interface FiestaPhoto {
   comunidad: string;
   /** Elegida para el recuerdo de la portada */
   featured?: boolean;
+  /** community: del responsable; member: de un joven en un oasis */
+  kind?: "community" | "member";
   reactions: Partial<Record<Reaction, number>>;
 }
 

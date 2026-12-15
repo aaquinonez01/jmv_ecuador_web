@@ -1,11 +1,13 @@
 import { getAxiosClient } from "@/config/axios.config";
 import type { SymbolKind } from "./symbol";
-import type { FiestaMode, PhotoStatus } from "./types";
+import type { DayType, FiestaMode, PhotoStatus, QuestionType } from "./types";
 
 // Administración de fiestas (solo administradores)
 
 export interface AdminQuestion {
   id?: string;
+  /** Si falta, es opción múltiple. En las de ordenar, las opciones van en el orden correcto */
+  type?: QuestionType;
   prompt: string;
   options: string[];
   correctIndex: number;
@@ -32,6 +34,14 @@ export interface AdminDay {
   /** Cuántas preguntas le tocan a cada persona (sorteadas); null = todas */
   quizSize: number | null;
   published: boolean;
+  /** Camino: abrir antes de su fecha, zona, tipo de día y textos */
+  openNow: boolean;
+  stage: string | null;
+  dayType: DayType;
+  journalPrompt: string | null;
+  teaser: string | null;
+  pieceIcon: string | null;
+  photoChallenge: string | null;
   stats: { answered: number; purposes: number; photos: number };
 }
 
@@ -55,6 +65,10 @@ export interface AdminFiesta {
   symbolImage: string | null;
   pieceWord: string | null;
   piecesWord: string | null;
+  /** Recorrer los días en orden */
+  sequential: boolean;
+  /** Todos los días abiertos ya */
+  openAll: boolean;
   today: string;
   days: AdminDay[];
 }
@@ -99,7 +113,7 @@ export const listFiestasAPI = async () => (await api().get<AdminFiestaRow[]>("/a
 export const getFiestaAPI = async (id: string) => (await api().get<AdminFiesta>(`/admin/fiestas/${id}`)).data;
 export const updateFiestaAPI = async (
   id: string,
-  p: Partial<Pick<AdminFiesta, "title" | "subtitle" | "intro" | "dailyPrayers" | "feastDate" | "published" | "earlyPhotos" | "recapPublic" | "photoStartHour" | "photoEndHour" | "symbolKind" | "symbolName" | "symbolImage" | "pieceWord" | "piecesWord">>,
+  p: Partial<Pick<AdminFiesta, "title" | "subtitle" | "intro" | "dailyPrayers" | "feastDate" | "published" | "earlyPhotos" | "recapPublic" | "photoStartHour" | "photoEndHour" | "symbolKind" | "symbolName" | "symbolImage" | "pieceWord" | "piecesWord" | "sequential" | "openAll">>,
 ) => (await api().put<AdminFiesta>(`/admin/fiestas/${id}`, p)).data;
 export const updateDayAPI = async (dayId: string, p: Partial<Omit<AdminDay, "id" | "dayNumber" | "stats">>) =>
   (await api().put<AdminDay>(`/admin/fiestas/days/${dayId}`, p)).data;

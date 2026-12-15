@@ -3,6 +3,7 @@
 import { getAxiosClient } from "@/config/axios.config";
 import { removeToken, setToken } from "@/lib/auth/token";
 import type {
+  Answer,
   DayResult,
   FiestaDayContent,
   FiestaMe,
@@ -11,6 +12,7 @@ import type {
   FiestaPublic,
   FiestaRanking,
   MyCommunity,
+  MyDayPhoto,
   Reaction,
 } from "./types";
 
@@ -60,8 +62,29 @@ export async function getResult(slug: string, n: number): Promise<DayResult | nu
 }
 
 /** `questionIds`: las preguntas que le tocaron (el día puede sortearlas de un banco) */
-export async function sendAnswers(slug: string, n: number, answers: number[], questionIds: string[]) {
+export async function sendAnswers(slug: string, n: number, answers: Answer[], questionIds: string[]) {
   return (await api().post<DayResult>(`${base(slug)}/days/${n}/answers`, { answers, questionIds })).data;
+}
+
+/** Camino: estrella de orar (rezó) y su diario privado */
+export async function markPrayer(slug: string, n: number, journal?: string | null) {
+  return (
+    await api().post<{ prayerDone: boolean; points: number; journal: string | null }>(`${base(slug)}/days/${n}/prayer`, {
+      journal: journal ?? undefined,
+    })
+  ).data;
+}
+
+/** Camino: la foto de cada joven en un oasis (reemplaza la anterior) */
+export async function uploadMyDayPhoto(slug: string, n: number, file: File, caption?: string) {
+  const form = new FormData();
+  form.append("photo", file);
+  if (caption?.trim()) form.append("caption", caption.trim());
+  return (await api().post<{ photo: MyDayPhoto; points: number }>(`${base(slug)}/days/${n}/my-photo`, form)).data;
+}
+
+export async function removeMyDayPhoto(slug: string, n: number) {
+  await api().delete(`${base(slug)}/days/${n}/my-photo`);
 }
 
 export async function markPurpose(slug: string, n: number) {

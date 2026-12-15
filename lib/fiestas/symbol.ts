@@ -2,9 +2,11 @@
 // - "medal": la Medalla Milagrosa, dibujada en la web (components/fiestas/Medal.tsx)
 // - "layers": una imagen base y, encima, una capa por cada día completado.
 //   Se configura desde el admin, así una fiesta nueva no necesita programación.
+// - "path": un camino tipo mapa con zonas (p. ej. Cuaresma), días en orden y objetos.
+//   Se dibuja en components/fiestas/camino/.
 import { pieceInfo } from "./pieces";
 
-export type SymbolKind = "medal" | "layers";
+export type SymbolKind = "medal" | "layers" | "path";
 
 export interface FiestaSymbolInfo {
   kind: SymbolKind;
@@ -21,6 +23,7 @@ type WithSymbol = { symbol?: FiestaSymbolInfo | null };
 type DayPiece = { piece: string; label: string; pieceName?: string | null };
 
 export const isMedal = (f: WithSymbol) => (f.symbol?.kind ?? "medal") === "medal";
+export const isPath = (f: WithSymbol) => f.symbol?.kind === "path";
 
 /** Palabras con las que se nombra el símbolo y sus partes en los textos de la página */
 export function symbolWords(f: WithSymbol) {

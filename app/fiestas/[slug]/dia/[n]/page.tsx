@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import DayExperience from "@/components/fiestas/DayExperience";
+import CaminoDay from "@/components/fiestas/camino/CaminoDay";
 import { fetchFiesta } from "@/lib/fiestas/server";
 
 type Props = { params: Promise<{ slug: string; n: string }> };
@@ -23,5 +24,7 @@ export default async function FiestaDayPage({ params }: Props) {
   const { slug, n } = await params;
   const dayNumber = Number(n);
   if (!Number.isInteger(dayNumber) || dayNumber < 1 || dayNumber > 60) notFound();
+  const fiesta = await fetchFiesta(slug).catch(() => null);
+  if (fiesta?.symbol?.kind === "path") return <CaminoDay slug={slug} dayNumber={dayNumber} />;
   return <DayExperience slug={slug} dayNumber={dayNumber} />;
 }

@@ -136,6 +136,7 @@ export default function FiestasList() {
               <div className="grid gap-2 sm:grid-cols-2">
                 {(
                   [
+                    ["path", "Un camino con mapa", "Como un juego: niveles en orden por zonas (Cuaresma, Adviento…), con domingos especiales."],
                     ["layers", "Una imagen por capas", "Subes una imagen base y una capa por cada día (velas, figuras…)."],
                     ["medal", "La Medalla Milagrosa", "El dibujo de la Medalla con sus piezas."],
                   ] as const

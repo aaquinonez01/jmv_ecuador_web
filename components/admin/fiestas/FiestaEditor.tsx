@@ -52,7 +52,8 @@ import {
   type LeadRow,
 } from "@/lib/fiestas/admin-api";
 import { PIECES, pieceInfo, shortDate } from "@/lib/fiestas/pieces";
-import { hourLabel, MODES, type FiestaMode, type PhotoStatus } from "@/lib/fiestas/types";
+import { hourLabel, MODES, type DayType, type FiestaMode, type PhotoStatus, type QuestionType } from "@/lib/fiestas/types";
+import { STAGES, stageOf } from "@/lib/fiestas/camino";
 
 type Tab = "dias" | "fotos" | "responsables" | "comunidades" | "general";
 
@@ -142,6 +143,7 @@ export default function FiestaEditor({ id }: { id: string }) {
                 slug={fiesta.slug}
                 fiestaId={fiesta.id}
                 layers={fiesta.symbolKind === "layers"}
+                path={fiesta.symbolKind === "path"}
                 baseImage={fiesta.symbolImage}
                 onRemoved={setFiesta}
                 onSaved={(saved) =>
@@ -164,6 +166,21 @@ export default function FiestaEditor({ id }: { id: string }) {
 // ── Días ──────────────────────────────────────────────────────────────
 
 const emptyQ = (): AdminQuestion => ({ prompt: "", options: ["", "", ""], correctIndex: 0, explanation: "" });
+
+const QUESTION_TYPES: { id: QuestionType; label: string; hint: string }[] = [
+  { id: "choice", label: "Opción múltiple", hint: "Marca con ✓ la correcta." },
+  { id: "truefalse", label: "Verdadero o falso", hint: "Marca con ✓ si es verdadero o falso." },
+  { id: "fill", label: "Completar la frase", hint: "Escribe ___ (tres guiones bajos) donde va la palabra y marca con ✓ la correcta." },
+  { id: "order", label: "Ordenar", hint: "Escribe los elementos EN EL ORDEN CORRECTO: la web los desordena para cada joven." },
+];
+
+const DAY_TYPES: { id: DayType; label: string }[] = [
+  { id: "normal", label: "Día normal" },
+  { id: "ceniza", label: "Miércoles de Ceniza / inicio" },
+  { id: "viacrucis", label: "Vía Crucis (viernes: foto)" },
+  { id: "oasis", label: "Oasis (domingo: puntos dobles y foto)" },
+  { id: "meta", label: "La meta (puntos dobles y foto)" },
+];
 
 /** Botón para subir una imagen del símbolo (base o capa), con vista previa */
 function ImageField({
@@ -274,6 +291,7 @@ function DayCard({
   slug,
   fiestaId,
   layers,
+  path,
   baseImage,
   onSaved,
   onRemoved,
@@ -284,6 +302,8 @@ function DayCard({
   fiestaId: string;
   /** La fiesta arma una imagen por capas (no la Medalla) */
   layers: boolean;
+  /** La fiesta es un camino con mapa */
+  path: boolean;
   baseImage: string | null;
   onSaved: (d: AdminDay) => void;
   onRemoved: (f: AdminFiesta) => void;
@@ -323,11 +343,15 @@ function DayCard({
       const filled = q.options.filter(Boolean);
       if (!q.prompt) return toast.current.error(`Escribe la pregunta ${i + 1}.`);
       if (filled.length < 2) return toast.current.error(`La pregunta ${i + 1} necesita al menos 2 opciones.`);
-      if (!q.options[q.correctIndex]) return toast.current.error(`Marca la respuesta correcta de la pregunta ${i + 1}.`);
+      if (q.type === "order") {
+        if (new Set(filled).size !== filled.length) return toast.current.error(`En la pregunta ${i + 1} hay dos elementos iguales para ordenar.`);
+      } else if (!q.options[q.correctIndex]) return toast.current.error(`Marca la respuesta correcta de la pregunta ${i + 1}.`);
+      if (q.type === "fill" && !q.prompt.includes("___")) return toast.current.error(`La pregunta ${i + 1} es para completar: escribe ___ donde va la palabra.`);
     }
     const clean = questions.map((q) => {
-      const correctText = q.options[q.correctIndex];
       const options = q.options.filter(Boolean);
+      if (q.type === "order") return { ...q, options, correctIndex: 0, explanation: q.explanation?.trim() || null };
+      const correctText = q.options[q.correctIndex];
       return { ...q, options, correctIndex: options.indexOf(correctText), explanation: q.explanation?.trim() || null };
     });
     const published = publish ?? f.published;
@@ -343,6 +367,18 @@ function DayCard({
         title: f.title.trim(),
         piece: f.piece,
         ...(layers ? { pieceName: f.pieceName ?? "", layerImage: f.layerImage ?? "" } : {}),
+        ...(path
+          ? {
+              pieceName: f.pieceName ?? "",
+              pieceIcon: f.pieceIcon ?? "",
+              stage: f.stage ?? "",
+              dayType: f.dayType ?? "normal",
+              openNow: f.openNow,
+              journalPrompt: f.journalPrompt ?? "",
+              teaser: f.teaser ?? "",
+              photoChallenge: f.photoChallenge ?? "",
+            }
+          : {}),
         theme: f.theme ?? "",
         prayer: f.prayer ?? "",
         purpose: f.purpose ?? "",
@@ -369,17 +405,22 @@ function DayCard({
         aria-expanded={open}
       >
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-slate-900 text-sm font-bold text-white">
-          {!layers && day.piece === "medalla" ? "★" : day.dayNumber}
+          {path && day.pieceIcon ? day.pieceIcon : !layers && !path && day.piece === "medalla" ? "★" : day.dayNumber}
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-semibold text-slate-900">{day.label}</span>
             <span className="text-sm text-slate-500">{shortDate(day.date)}</span>
             <PublishedBadge published={day.published} />
+            {path && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">{stageOf(day.stage).emoji} {stageOf(day.stage).name}</span>}
+            {path && day.dayType !== "normal" && <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-800">{DAY_TYPES.find((t) => t.id === day.dayType)?.label.split(" (")[0]}</span>}
+            {day.openNow && day.date > today && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">Abierto antes</span>}
             {!day.theme && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Falta el tema</span>}
           </span>
           <span className="block truncate text-sm text-slate-600">
-            {day.title || "Sin título"} · {layers ? day.pieceName || "Sin nombre de lo que se gana" : pieceInfo(day.piece).name} · {day.questions.length} preguntas
+            {day.title || "Sin título"}
+            {!path && ` · ${layers ? day.pieceName || "Sin nombre de lo que se gana" : pieceInfo(day.piece).name}`}
+            {path && day.pieceName && ` · ${day.pieceName}`} · {day.questions.length} preguntas
           </span>
           <span className="block text-xs text-slate-400">
             {status} · {day.stats.answered} respondieron · {day.stats.purposes} propósitos · {day.stats.photos} fotos
@@ -393,7 +434,39 @@ function DayCard({
           <div className="grid gap-3 sm:grid-cols-4">
             <InputField label="Etiqueta" value={f.label} onChange={(e) => set("label", e.target.value)} hint="Ej. Día 1, Fiesta" />
             <InputField label="Se abre el" type="date" value={f.date} onChange={(e) => set("date", e.target.value)} />
-            {layers ? (
+            {path ? (
+              <>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">Zona del mapa</label>
+                  <select
+                    value={f.stage ?? ""}
+                    onChange={(e) => set("stage", e.target.value || null)}
+                    className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm"
+                  >
+                    <option value="">Sin zona</option>
+                    {STAGES.map((st) => (
+                      <option key={st.id} value={st.id}>
+                        {st.emoji} {st.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">Tipo de día</label>
+                  <select
+                    value={f.dayType ?? "normal"}
+                    onChange={(e) => set("dayType", e.target.value as DayType)}
+                    className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm"
+                  >
+                    {DAY_TYPES.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </>
+            ) : layers ? (
               <InputField
                 className="sm:col-span-2"
                 label="Qué se gana"
@@ -418,6 +491,30 @@ function DayCard({
               </div>
             )}
           </div>
+          {path && (
+            <div className="space-y-3 rounded-lg bg-slate-50 p-4">
+              <label className="flex cursor-pointer items-start gap-3">
+                <input type="checkbox" className="mt-1 h-5 w-5" checked={f.openNow} onChange={(e) => set("openNow", e.target.checked)} />
+                <span className="text-sm">
+                  <strong className="block text-slate-900">Abrir ya, antes de su fecha</strong>
+                  <span className="text-slate-600">Los jóvenes pueden entrar desde ahora (igual deben haber completado los días anteriores).</span>
+                </span>
+              </label>
+              <div className="grid gap-3 sm:grid-cols-[120px_1fr]">
+                <InputField label="Objeto (emoji)" value={f.pieceIcon ?? ""} onChange={(e) => set("pieceIcon", e.target.value)} placeholder="🪨" hint="Solo los días especiales" />
+                <InputField label="Nombre del objeto para la mochila" value={f.pieceName ?? ""} onChange={(e) => set("pieceName", e.target.value)} placeholder="Ej. Piedra del desierto" />
+              </div>
+              {(f.dayType === "oasis" || f.dayType === "meta" || f.dayType === "viacrucis") && (
+                <TextareaField
+                  label="Reto con foto (¿cómo estás viviendo la Cuaresma?)"
+                  rows={2}
+                  value={f.photoChallenge ?? ""}
+                  onChange={(e) => set("photoChallenge", e.target.value)}
+                  hint="Solo los viernes de Vía Crucis y los domingos. Cada joven sube su foto (sale en el mural general y gana puntos). Vacío: un texto general."
+                />
+              )}
+            </div>
+          )}
           {layers && (
             <ImageField
               fiestaId={fiestaId}
@@ -445,6 +542,24 @@ function DayCard({
             hint='Un compromiso concreto. Los jóvenes marcan "Lo cumplí" y ganan puntos.'
           />
           <InputField label="Fuente" value={f.source ?? ""} onChange={(e) => set("source", e.target.value)} placeholder="Ej. Novena a la Medalla Milagrosa, p. 4" />
+          {path && (
+            <>
+              <TextareaField
+                label="Pregunta para el diario (al orar)"
+                rows={2}
+                value={f.journalPrompt ?? ""}
+                onChange={(e) => set("journalPrompt", e.target.value)}
+                hint="Una pregunta personal. Lo que escriben es privado: solo lo ve cada joven."
+              />
+              <TextareaField
+                label="«Lo que viene»"
+                rows={2}
+                value={f.teaser ?? ""}
+                onChange={(e) => set("teaser", e.target.value)}
+                hint="Una frase que anuncia el día siguiente, con un poco de intriga."
+              />
+            </>
+          )}
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
@@ -478,6 +593,23 @@ function DayCard({
                   <span className="mt-2 text-sm font-bold text-slate-400">{i + 1}.</span>
                   {q.retired && <span className="mt-2 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600">Retirada</span>}
                   <InputField className="flex-1" value={q.prompt} onChange={(e) => setQ(i, { prompt: e.target.value })} placeholder="Pregunta" />
+                  {path && (
+                    <select
+                      aria-label="Tipo de pregunta"
+                      value={q.type ?? "choice"}
+                      onChange={(e) => {
+                        const type = e.target.value as QuestionType;
+                        setQ(i, type === "truefalse" ? { type, options: ["Verdadero", "Falso"], correctIndex: 0 } : { type });
+                      }}
+                      className="h-10 rounded-md border border-slate-300 bg-white px-2 text-sm"
+                    >
+                      {QUESTION_TYPES.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.label}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   <Button
                     size="sm"
                     variant="ghost"
@@ -487,8 +619,12 @@ function DayCard({
                   />
                 </div>
                 <div className="space-y-2 pl-6">
+                  {path && <p className="text-xs text-slate-500">{QUESTION_TYPES.find((t) => t.id === (q.type ?? "choice"))?.hint}</p>}
                   {q.options.map((o, oi) => (
                     <div key={oi} className="flex items-center gap-2">
+                      {q.type === "order" ? (
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-slate-100 text-sm font-bold text-slate-600">{oi + 1}</span>
+                      ) : (
                       <button
                         type="button"
                         onClick={() => setQ(i, { correctIndex: oi })}
@@ -497,6 +633,7 @@ function DayCard({
                       >
                         <Check className="h-4 w-4" />
                       </button>
+                      )}
                       <input
                         value={o}
                         onChange={(e) => setQ(i, { options: q.options.map((x, j) => (j === oi ? e.target.value : x)) })}
@@ -917,6 +1054,29 @@ function CommunitiesTab({ fiesta }: { fiesta: AdminFiesta }) {
 
 // ── General ───────────────────────────────────────────────────────────
 
+function Switch({ id, on, onToggle, title, hint, warn = false }: { id: string; on: boolean; onToggle: () => void; title: string; hint: string; warn?: boolean }) {
+  return (
+    <div className={`flex items-start justify-between gap-4 rounded-xl border p-4 ${warn && on ? "border-amber-300 bg-amber-50" : "border-slate-200 bg-slate-50"}`}>
+      <div>
+        <p id={`${id}-label`} className="text-sm font-semibold text-slate-800">
+          {title}
+        </p>
+        <p className="mt-0.5 text-xs text-slate-500">{hint}</p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-labelledby={`${id}-label`}
+        onClick={onToggle}
+        className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors ${on ? "bg-jmv-blue" : "bg-slate-300"}`}
+      >
+        <span className={`absolute left-0.5 top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${on ? "translate-x-5" : ""}`} />
+      </button>
+    </div>
+  );
+}
+
 function GeneralTab({ fiesta, onSaved }: { fiesta: AdminFiesta; onSaved: (f: AdminFiesta) => void }) {
   const toast = useToastRef();
   const [f, setF] = useState({
@@ -934,9 +1094,12 @@ function GeneralTab({ fiesta, onSaved }: { fiesta: AdminFiesta; onSaved: (f: Adm
     symbolImage: fiesta.symbolImage,
     pieceWord: fiesta.pieceWord ?? "",
     piecesWord: fiesta.piecesWord ?? "",
+    sequential: fiesta.sequential ?? false,
+    openAll: fiesta.openAll ?? false,
   });
   const router = useRouter();
   const layers = fiesta.symbolKind === "layers";
+  const path = fiesta.symbolKind === "path";
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -1017,10 +1180,36 @@ function GeneralTab({ fiesta, onSaved }: { fiesta: AdminFiesta; onSaved: (f: Adm
           />
         </div>
       )}
+      {path && (
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <ImageField
+            fiestaId={fiesta.id}
+            label="Imagen de Jesús que invita al camino (opcional)"
+            hint="Sale en la portada junto a «Ven y sígueme». Vacío: se usa la ilustración de Jesús a contraluz del amanecer. Usa una imagen que tengan permiso de publicar; mejor PNG con fondo transparente."
+            value={f.symbolImage}
+            onChange={(url) => setF({ ...f, symbolImage: url })}
+          />
+        </div>
+      )}
       <label className="flex items-center gap-2 text-sm text-slate-700">
         <input type="checkbox" checked={f.published} onChange={(e) => setF({ ...f, published: e.target.checked })} />
         Página visible en la web (<code>/fiestas/{fiesta.slug}</code>)
       </label>
+      <Switch
+        id="sequential"
+        on={f.sequential}
+        onToggle={() => setF({ ...f, sequential: !f.sequential })}
+        title="Recorrer los días en orden"
+        hint="Cada día se abre en su fecha, pero para entrar hay que haber completado los anteriores (como los niveles de un juego). Los administradores siempre pueden entrar a todos para probar."
+      />
+      <Switch
+        id="open-all"
+        on={f.openAll}
+        onToggle={() => setF({ ...f, openAll: !f.openAll })}
+        title="Abrir todos los días ya"
+        hint="Abre todos los días aunque no haya llegado su fecha (para adelantar el camino). Para abrir uno solo, usa «Abrir ya» en ese día. Si está en orden, igual hay que completarlos uno por uno."
+        warn
+      />
       <div className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
         <div>
           <p id="early-photos-label" className="text-sm font-semibold text-slate-800">

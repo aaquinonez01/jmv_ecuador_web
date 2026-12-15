@@ -59,7 +59,8 @@ function Blocks({ text }: { text: string }) {
   return (
     <div className="space-y-4">
       {blocks.map((b, i) => {
-        const numbered = /^(0[1-9])\s+(.+)$/.exec(b);
+        // "01 Título" … "19 Título" (p. ej. las 14 estaciones del Vía Crucis)
+        const numbered = /^(0[1-9]|1[0-9])\s+(.+)$/.exec(b);
         if (numbered && b.length < 90 && !b.includes("\n")) {
           return (
             <h3 key={i} className="flex items-start gap-3 pt-3 font-display text-xl font-semibold leading-snug text-white">

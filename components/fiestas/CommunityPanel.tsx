@@ -155,9 +155,15 @@ export default function CommunityPanel({
           // Si hay un día al que se puede subir ahora, ese queda elegido
           const openNow = d.upload?.open.at(-1);
           if (openNow) setDay(openNow);
+          // Sin modalidades (p. ej. un camino): solo los días con fotos (viernes y domingos)
+          else if (d.upload && !d.upload.usesModes) {
+            const started = days.filter((x) => d.earlyPhotos || x.state !== "locked").map((x) => x.dayNumber);
+            const last = d.upload.allowed.filter((n) => started.includes(n)).at(-1);
+            if (last) setDay(last);
+          }
         })
         .catch(() => setData({ comunidad: null })),
-    [slug],
+    [slug, days],
   );
   useEffect(() => {
     load();
@@ -171,7 +177,10 @@ export default function CommunityPanel({
       </Glass>
     );
 
-  const opened = data.earlyPhotos ? days : days.filter((d) => d.state !== "locked");
+  const started = data.earlyPhotos ? days : days.filter((d) => d.state !== "locked");
+  // Sin modalidades, el servidor dice qué días llevan fotos (en un camino: viernes y domingos)
+  const opened = data.upload && !data.upload.usesModes ? started.filter((d) => data.upload!.allowed.includes(d.dayNumber)) : started;
+  const firstPhotoDay = data.upload && !data.upload.usesModes ? days.find((d) => data.upload!.allowed.includes(d.dayNumber)) : days[0];
   const lastDay = days.at(-1)?.dayNumber ?? 0;
   // Solo las fotos del día elegido arriba
   const dayPhotos = (data.photos ?? []).filter((p) => p.dayNumber === day);
@@ -261,9 +270,11 @@ export default function CommunityPanel({
       {(data.perDay?.length ?? 0) > 0 && (
         <div>
           <p className="mb-2 text-sm font-semibold text-white/85">Quiénes de tu comunidad participaron</p>
-          <div className="flex h-24 items-end gap-1.5">
+          {/* Con muchos días (p. ej. un camino de 40) las barras tienen un ancho mínimo y se desliza de lado */}
+          <div className="overflow-x-auto pb-1">
+          <div className="flex h-24 items-end gap-1.5" style={{ minWidth: data.perDay!.length > 12 ? data.perDay!.length * 22 : undefined }}>
             {data.perDay!.map((d) => (
-              <div key={d.dayNumber} className="flex flex-1 flex-col items-center gap-1">
+              <div key={d.dayNumber} className="flex min-w-[16px] flex-1 flex-col items-center gap-1">
                 <span className="text-[10px] font-semibold text-white/70">{d.participants || ""}</span>
                 <div
                   className="w-full rounded-t-lg bg-gradient-to-t from-[#c8860a] to-[#ffd36e] transition-all"
@@ -272,6 +283,7 @@ export default function CommunityPanel({
                 <span className="text-[10px] text-white/55">{d.dayNumber === lastDay ? "★" : d.dayNumber}</span>
               </div>
             ))}
+          </div>
           </div>
         </div>
       )}
@@ -282,10 +294,11 @@ export default function CommunityPanel({
             <UploadCloud className="h-5 w-5 text-[#f5c867]" aria-hidden="true" />
             <p className="font-semibold text-white">Sube las fotos de tu comunidad</p>
           </div>
-          {opened.length === 0 && days[0] && (
+          {opened.length === 0 && firstPhotoDay && (
             <p className="flex items-center gap-3 rounded-2xl border border-[#f5b83d]/40 bg-[#f5b83d]/10 px-4 py-3 text-sm text-white/85">
               <CalendarClock className="h-5 w-5 shrink-0 text-[#f5c867]" aria-hidden="true" />
-              Podrán subir fotos desde el {longDate(days[0].date)}, cuando empiece el primer día.
+              Podrán subir fotos desde el {longDate(firstPhotoDay.date)}
+              {firstPhotoDay === days[0] ? ", cuando empiece el primer día." : "."}
             </p>
           )}
           {opened.length > 0 && (
