@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -46,6 +46,8 @@ import { AdminBanner } from "../DayExperience";
 import RichText from "../RichText";
 import { Confetti, FiestaButton, FiestaStyles, Glass, Sheet } from "../ui";
 import CaminoBackdrop from "./CaminoBackdrop";
+import CaminoStory from "./CaminoStory";
+import StageScene from "./StageScene";
 import { CaminoQuiz, CaminoReview } from "./CaminoQuiz";
 
 type Load =
@@ -197,6 +199,7 @@ export default function CaminoDay({ slug, dayNumber }: { slug: string; dayNumber
 
   return (
     <Shell stageFrom={stage.from}>
+      <ReadingBar />
       <Confetti burst={burst} />
       <div className="mx-auto max-w-3xl px-4 pb-24 pt-24 sm:pt-28">
         <Link
@@ -208,7 +211,23 @@ export default function CaminoDay({ slug, dayNumber }: { slug: string; dayNumber
 
         {isAdmin && <AdminBanner />}
 
-        {/* Encabezado */}
+        {/* Encabezado: la ilustración de la zona */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="relative mb-6 overflow-hidden rounded-[2rem] border border-white/15 shadow-[0_6px_0_rgba(0,0,0,0.25),0_24px_50px_-24px_rgba(0,0,0,0.7)]"
+        >
+          <StageScene stage={stage} className="block h-44 w-full sm:h-60" />
+          {big && day.pieceIcon && (
+            <span className="absolute right-4 top-4 grid h-16 w-16 place-items-center rounded-2xl bg-white/90 text-4xl shadow-[0_4px_0_rgba(0,0,0,0.3)]" aria-hidden="true">
+              {day.pieceIcon}
+            </span>
+          )}
+          <p className="absolute bottom-3 left-4 rounded-full px-3 py-1 text-xs font-semibold italic" style={{ background: "rgba(28,11,36,0.6)", color: "#fff3c4" }}>
+            «{stage.motto}»
+          </p>
+        </motion.div>
+
         <header>
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <span className="rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider shadow-[0_2px_0_rgba(0,0,0,0.3)]" style={{ background: stage.to, color: stage.ink }}>
@@ -279,15 +298,10 @@ export default function CaminoDay({ slug, dayNumber }: { slug: string; dayNumber
         {/* El camino de hoy */}
         {day.theme && (
           <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-6">
-            <Glass className="p-6 sm:p-8">
-              <h2 className="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-[0.2em] text-[#f5c867]">
-                <BookOpen className="h-4 w-4" aria-hidden="true" /> {day.dayType === "viacrucis" ? "Vía Crucis" : big ? "El Evangelio del oasis" : "El camino de hoy"}
-              </h2>
-              <div className="text-[17px]">
-                <RichText text={day.theme} />
-              </div>
-              {day.source && <p className="mt-5 text-xs text-white/50">📖 {day.source}</p>}
-            </Glass>
+            <h2 className="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-[0.2em] text-[#f5c867]">
+              <BookOpen className="h-4 w-4" aria-hidden="true" /> {day.dayType === "viacrucis" ? "Vía Crucis" : big ? "El Evangelio del oasis" : "El camino de hoy"}
+            </h2>
+            <CaminoStory text={day.theme} stage={stage} source={day.source} />
           </motion.section>
         )}
 
@@ -497,6 +511,19 @@ export default function CaminoDay({ slug, dayNumber }: { slug: string; dayNumber
 }
 
 // ── Partes ──────────────────────────────────────────────────────────────
+
+/** Barra fina arriba: cuánto llevas leído del día */
+function ReadingBar() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 30 });
+  return (
+    <motion.div
+      aria-hidden="true"
+      className="fixed inset-x-0 top-0 z-[70] h-1 origin-left bg-gradient-to-r from-[#f5b83d] via-[#ffe7a3] to-[#f5b83d]"
+      style={{ scaleX }}
+    />
+  );
+}
 
 function StarTitle({ n, done, title, subtitle }: { n: number; done: boolean; title: string; subtitle: string }) {
   return (
