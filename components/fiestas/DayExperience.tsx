@@ -30,7 +30,7 @@ import {
   statusOf,
 } from "@/lib/fiestas/api";
 import { longDate, pieceInfo } from "@/lib/fiestas/pieces";
-import { dayPieceName, isMedal, symbolWords } from "@/lib/fiestas/symbol";
+import { byLayerOrder, dayPieceName, isMedal, symbolWords } from "@/lib/fiestas/symbol";
 import { makeShareCard, shareCard } from "@/lib/fiestas/share-card";
 import type { DayResult, FiestaDayContent, FiestaMe, FiestaPublic } from "@/lib/fiestas/types";
 import { cn } from "@/lib/utils";
@@ -245,7 +245,10 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
           ? undefined
           : {
               base: fiesta.symbol?.image ?? null,
-              images: fiesta.days.filter((d) => d.layerImage && earned.has(d.piece)).map((d) => d.layerImage!),
+              images: byLayerOrder(
+                fiesta.days.filter((d) => d.layerImage && earned.has(d.piece)),
+                (d) => d.layerImage,
+              ).map((d) => d.layerImage!),
             },
         footer: "JMV Ecuador",
         url,

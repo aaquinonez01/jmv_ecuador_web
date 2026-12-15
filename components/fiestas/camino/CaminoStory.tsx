@@ -68,10 +68,20 @@ function parse(text: string): Block[] {
   return out;
 }
 
-/** Citas bíblicas como etiquetas y «citas» en cursiva */
+/** Citas bíblicas y de documentos de la Iglesia como etiquetas, y «citas» en cursiva */
 function rich(text: string): ReactNode[] {
-  const parts = text.split(/(\((?:[1-3]\s)?[A-ZÁÉÍÓÚ][a-záéíóú]{0,4}\.?\s\d+[,.:]\s?\d+[^)]{0,24}\)|«[^»]{3,220}»)/g);
+  const parts = text.split(
+    /(\((?:Magnifica Humanitas|Magnifica humanitas)[^)]{0,30}\)|\((?:[1-3]\s)?[A-ZÁÉÍÓÚ][a-záéíóú]{0,4}\.?\s\d+[,.:]\s?\d+[^)]{0,24}\)|«[^»]{3,220}»)/g,
+  );
   return parts.map((p, i) => {
+    // Documento del Papa: etiqueta propia
+    if (/^\(Magnifica/i.test(p))
+      return (
+        <span key={i} className="mx-0.5 inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-white/15 px-2 py-0.5 align-[1px] text-[13px] font-semibold text-white">
+          <span aria-hidden="true">📜</span>
+          {p.slice(1, -1)}
+        </span>
+      );
     if (/^\(/.test(p) && /\d/.test(p))
       return (
         <span key={i} className="mx-0.5 inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#f5b83d]/20 px-2 py-0.5 align-[1px] text-[13px] font-semibold text-[#ffe7a3]">

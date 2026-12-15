@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { motion, useReducedMotion } from "framer-motion";
 import { Sparkles } from "lucide-react";
-import { isMedal, type FiestaSymbolInfo } from "@/lib/fiestas/symbol";
+import { byLayerOrder, isMedal, type FiestaSymbolInfo } from "@/lib/fiestas/symbol";
 import { cn } from "@/lib/utils";
 import Medal from "./Medal";
 
@@ -33,7 +33,10 @@ export default function FiestaSymbol({ fiesta, earned, highlight, className, ini
   }
 
   const base = fiesta.symbol?.image;
-  const layers = fiesta.days.filter((d) => d.layerImage && earned.has(d.piece));
+  const layers = byLayerOrder(
+    fiesta.days.filter((d) => d.layerImage && earned.has(d.piece)),
+    (d) => d.layerImage,
+  );
   const complete = fiesta.days.length > 0 && fiesta.days.every((d) => earned.has(d.piece));
 
   return (

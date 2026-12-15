@@ -39,5 +39,18 @@ export function symbolWords(f: WithSymbol) {
 export const dayPieceName = (f: WithSymbol, d: DayPiece) =>
   isMedal(f) ? pieceInfo(d.piece).name : d.pieceName?.trim() || d.label;
 
+/**
+ * Orden de dibujo de las capas: si el archivo empieza con un número ("4-buey-burro.svg"),
+ * ese número manda (así una figura del fondo nunca tapa a otra del frente aunque se gane
+ * después). Las que no tienen número quedan en el orden de los días.
+ */
+export function byLayerOrder<T>(items: T[], url: (t: T) => string | null | undefined): T[] {
+  const order = (t: T) => {
+    const m = /(?:^|\/)(\d+)-[^/]*$/.exec(url(t) ?? "");
+    return m ? Number(m[1]) : Number.POSITIVE_INFINITY;
+  };
+  return items.map((t, i) => ({ t, i, o: order(t) })).sort((a, b) => a.o - b.o || a.i - b.i).map((x) => x.t);
+}
+
 /** "vela" → "Vela" */
 export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

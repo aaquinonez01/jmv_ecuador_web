@@ -152,7 +152,7 @@ export default function NavidadHome({ initial }: { initial: FiestaPublic }) {
                 className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-gradient-to-b from-[#ff6b6b] to-[#c42828] px-7 text-lg font-semibold text-white shadow-[0_5px_0_#7f1d1d,0_14px_30px_rgba(211,48,47,0.45)] transition active:translate-y-1 active:shadow-[0_1px_0_#7f1d1d]"
               >
                 <Gift className="h-6 w-6" aria-hidden="true" />
-                {next === today ? "Abrir el regalo de hoy" : `Abrir el regalo del ${next.label.toLowerCase()}`}
+                {next === today ? "Abrir el regalo de hoy" : `Abrir el regalo del día ${next.dayNumber}`}
               </Link>
             ) : (
               <p className="rounded-2xl bg-white/10 px-5 py-3 text-white/85">
@@ -338,6 +338,8 @@ function GiftBox({
   const isToday = d.isToday && d.state === "open" && !opened;
   const name = d.pieceName ?? d.label;
   const dayNo = Number(d.date.slice(8, 10));
+  // «Día 2 · Escuchar» → «Escuchar»
+  const eje = d.label.split("·")[1]?.trim();
 
   const face = opened ? (
     <Figura layer={d.layerImage} />
@@ -354,7 +356,7 @@ function GiftBox({
 
   const caption = (
     <div className="mt-2 text-center">
-      <p className="text-xs font-bold uppercase tracking-wider text-white/60">{big ? "Navidad" : `${d.label} · ${dateLabel(d.date)}`}</p>
+      <p className="text-xs font-bold uppercase tracking-wider text-white/60">{big ? "Navidad · 25 dic" : `${dateLabel(d.date)}${eje ? ` · ${eje}` : ""}`}</p>
       <p className={cn("text-sm font-semibold leading-tight", opened ? "text-[#ffe7a3]" : "text-white/85")}>
         {opened ? name : isToday ? "¡Ábrelo hoy!" : canEnter ? "Listo para abrir" : "Aún no"}
       </p>
