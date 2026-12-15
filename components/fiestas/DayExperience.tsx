@@ -471,7 +471,12 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
                 </>
               ) : (
                 // Las demás fiestas (p. ej. la novena de Navidad) se leen como una historia por capítulos
-                <CaminoStory text={day.theme} stage={storyStage(fiesta.slug)} source={day.source} />
+                <CaminoStory
+                  text={day.theme}
+                  stage={storyStage(fiesta.slug)}
+                  source={day.source}
+                  figure={summary?.layerImage ? { url: summary.layerImage, name: piece.name } : null}
+                />
               )}
             </Glass>
           </motion.section>

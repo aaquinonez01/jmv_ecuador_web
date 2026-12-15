@@ -4,6 +4,7 @@ import { Fragment, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { BookOpen, Check, Lightbulb, Search, Share2, Sparkles, Users } from "lucide-react";
 import type { Stage } from "@/lib/fiestas/camino";
+import { ChapterArt, chapterKind, chapterLook, DatoCard, Pausa, signEmoji, type ChapterKind } from "./StoryParts";
 import { cn } from "@/lib/utils";
 
 // El tema de cada día del camino, contado como una historia por capítulos (no un bloque de
@@ -106,13 +107,25 @@ const reveal = {
   transition: { duration: 0.45 },
 };
 
-export default function CaminoStory({ text, stage, source }: { text: string; stage: Stage; source?: string | null }) {
+export default function CaminoStory({
+  text,
+  stage,
+  source,
+  figure,
+}: {
+  text: string;
+  stage: Stage;
+  source?: string | null;
+  /** La figura que se gana hoy (p. ej. del pesebre): se muestra junto al signo del día */
+  figure?: { url: string; name: string } | null;
+}) {
   const [main, more] = text.split(/\n?\s*\[\[mas\]\]\s*\n?/);
   const blocks = parse(main);
   const stations = blocks.filter((b) => b.kind === "station").length;
   const words = main.split(/\s+/).length;
 
   let chapterNo = 0;
+  let paused = false;
   return (
     <div className="space-y-6">
       <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/55">
@@ -124,49 +137,21 @@ export default function CaminoStory({ text, stage, source }: { text: string; sta
         switch (b.kind) {
           case "lead":
             return (
-              <motion.p
-                key={i}
-                {...reveal}
-                className={cn(
-                  "font-display leading-snug text-white",
-                  // Un gancho corto va en grande; uno largo, algo más moderado
-                  b.text.length < 260 ? "text-[1.45rem] sm:text-[1.7rem]" : "text-[1.2rem] sm:text-[1.35rem]",
-                )}
-              >
-                <span className="float-left mr-3 mt-1 grid h-14 w-14 place-items-center rounded-2xl text-3xl shadow-[0_4px_0_rgba(0,0,0,0.3)]" style={{ background: stage.to }} aria-hidden="true">
-                  {stage.emoji}
-                </span>
+              <DatoCard key={i} text={b.text} stage={stage}>
                 {rich(b.text)}
-              </motion.p>
+              </DatoCard>
             );
           case "chapter": {
             chapterNo++;
-            const alt = chapterNo % 2 === 0;
+            const kind = chapterKind(b.title);
+            // Después de la Palabra, una pausa para respirar (una sola vez)
+            const pauseHere = kind === "palabra" && !paused;
+            if (pauseHere) paused = true;
             return (
-              <motion.section
-                key={i}
-                {...reveal}
-                className={cn(
-                  "relative overflow-hidden rounded-3xl border p-5 sm:p-7",
-                  alt ? "border-white/10 bg-white/[0.04]" : "border-[#f5b83d]/25 bg-gradient-to-br from-[#f5b83d]/[0.10] to-transparent",
-                )}
-              >
-                <div className="mb-4 flex items-center gap-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#f5b83d] font-display text-lg font-bold text-[#3b2600] shadow-[0_3px_0_#9a6504]">
-                    {chapterNo}
-                  </span>
-                  <h3 className="font-display text-xl font-semibold leading-tight text-white sm:text-2xl">{b.title}</h3>
-                </div>
-                <div className="space-y-4 text-[17px] leading-relaxed text-white/90">
-                  {b.paras.map((p, k) =>
-                    p.endsWith("?") && p.length < 220 ? (
-                      <Ask key={k} text={p} />
-                    ) : (
-                      <p key={k}>{rich(p)}</p>
-                    ),
-                  )}
-                </div>
-              </motion.section>
+              <Fragment key={i}>
+                <Chapter b={b} n={chapterNo} kind={kind} figure={figure} />
+                {pauseHere && <Pausa />}
+              </Fragment>
             );
           }
           case "station":
@@ -204,6 +189,53 @@ export default function CaminoStory({ text, stage, source }: { text: string; sta
 
       {more?.trim() && <Deeper text={more} />}
     </div>
+  );
+}
+
+/** Un capítulo con su imagen: el signo (con la figura del día), la Palabra como pergamino, el Papa, los vicentinos */
+function Chapter({
+  b,
+  n,
+  kind,
+  figure,
+}: {
+  b: Extract<Block, { kind: "chapter" }>;
+  n: number;
+  kind: ChapterKind;
+  figure?: { url: string; name: string } | null;
+}) {
+  const look = chapterLook(kind);
+  const paper = kind === "palabra";
+  return (
+    <motion.section
+      {...reveal}
+      className="relative overflow-hidden rounded-3xl border-2 p-5 shadow-[0_5px_0_rgba(0,0,0,0.25)] sm:p-7"
+      style={{ background: look.bg, borderColor: look.border }}
+    >
+      {paper && (
+        // Bordes de pergamino
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-3xl shadow-[inset_0_0_40px_rgba(122,75,34,0.35)]" />
+      )}
+      <div className="relative mb-4 flex flex-wrap items-center justify-between gap-3">
+        <ChapterArt kind={kind} emoji={kind === "signo" ? signEmoji(b.paras.join(" ")) : "✨"} figure={kind === "signo" ? figure : null} />
+        {look.tag && (
+          <span className="rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider shadow-[0_2px_0_rgba(0,0,0,0.25)]" style={{ background: look.badge, color: look.badgeInk }}>
+            {n} · {look.tag}
+          </span>
+        )}
+      </div>
+      <h3 className={cn("relative font-display text-xl font-semibold leading-tight sm:text-2xl", paper ? "text-[#3b2600]" : "text-white")}>
+        {kind === "otro" && (
+          <span className="mr-2 inline-grid h-8 w-8 place-items-center rounded-lg bg-[#f5b83d] align-middle text-base font-bold text-[#3b2600]">{n}</span>
+        )}
+        {b.title}
+      </h3>
+      <div className={cn("relative mt-3 space-y-4 text-[17px] leading-relaxed", paper ? "font-display text-[18px] text-[#3b2a17] [&_em]:text-[#5a3a1c] [&_span]:bg-[#7a4b22]/15 [&_span]:text-[#5a3a1c]" : "text-white/90")}>
+        {b.paras.map((p, k) =>
+          p.endsWith("?") && p.length < 220 ? <Ask key={k} text={p} /> : <p key={k}>{rich(p)}</p>,
+        )}
+      </div>
+    </motion.section>
   );
 }
 
