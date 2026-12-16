@@ -44,6 +44,7 @@ import FiestaSymbol from "./FiestaSymbol";
 import RichText from "./RichText";
 import CaminoStory from "./camino/CaminoStory";
 import { Figura, GOLD_WRAP, RegaloCerrado, WRAPS } from "./navidad/Regalo";
+import { CierreNavidad, PrayerBlocks, splitPrayers } from "./navidad/Oraciones";
 import type { Stage } from "@/lib/fiestas/camino";
 import { Confetti, FiestaButton, FiestaStyles, Glass, Sheet } from "./ui";
 
@@ -174,6 +175,7 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
 
   const { fiesta, day } = state;
   const medal = isMedal(fiesta);
+  const navidad = fiesta.slug.startsWith("navidad");
   const words = symbolWords(fiesta);
   const summary = fiesta.days.find((d) => d.dayNumber === dayNumber);
   const piece = { ...pieceInfo(day.piece), name: dayPieceName(fiesta, summary ?? day) };
@@ -457,13 +459,15 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
                 <HandHeart className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="flex-1">
-                Oraciones para todos los días
-                <span className="block text-xs font-normal text-white/55">Para empezar la jornada · toca para abrir</span>
+                {navidad ? "Oración para empezar" : "Oraciones para todos los días"}
+                <span className="block text-xs font-normal text-white/55">
+                  {navidad ? "Con sus tres Gloria · toca para abrir" : "Para empezar la jornada · toca para abrir"}
+                </span>
               </span>
               <ArrowRight className="h-5 w-5 text-white/50 transition group-open:rotate-90" aria-hidden="true" />
             </summary>
             <div className="border-t border-white/10 px-5 py-5 text-[16px]">
-              <RichText text={day.dailyPrayers} />
+              {navidad ? <PrayerBlocks text={splitPrayers(day.dailyPrayers).opening} /> : <RichText text={day.dailyPrayers} />}
             </div>
           </details>
         )}
@@ -692,6 +696,9 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
             </div>
           </section>
         )}
+
+        {/* Cierre: la Virgen, san José, los gozos y el Niño Jesús */}
+        {navidad && day.dailyPrayers && <CierreNavidad text={day.dailyPrayers} />}
 
         {answered && !feastDay && (
           <div className="mt-8 text-center">
