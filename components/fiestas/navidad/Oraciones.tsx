@@ -259,7 +259,8 @@ function stepsOf(closing: string): Step[] {
     const title = "Oración al Niño Jesús";
     steps.push({ title, blocks: blocksOf(NINO_TEXT), look: lookOf(title) });
   }
-  return steps.filter((s) => s.blocks.length);
+  // Los gozos no se muestran (decisión del equipo): quedan María, José y el Niño Jesús
+  return steps.filter((s) => s.blocks.length && !isSong(s));
 }
 
 const isSong = (s: Step) => /gozos|villancico/.test(norm(s.title));
