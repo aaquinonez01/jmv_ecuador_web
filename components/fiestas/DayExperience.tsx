@@ -504,11 +504,16 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
         {day.prayer && (
           <section className="mt-6">
             <div className="relative overflow-hidden rounded-3xl border border-[#f5b83d]/50 bg-gradient-to-br from-[#f5b83d]/20 via-[#f5b83d]/5 to-transparent p-6 shadow-[0_18px_40px_-20px_rgba(245,184,61,0.5)] sm:p-8">
-              <h2 className="mb-4 text-sm font-bold uppercase tracking-[0.2em] text-[#f5c867]">Oración</h2>
+              <h2 className="mb-4 text-sm font-bold uppercase tracking-[0.2em] text-[#f5c867]">
+                {navidad ? "Oración especial" : "Oración"}
+              </h2>
               <p className="whitespace-pre-line font-display text-xl italic leading-relaxed text-white">{day.prayer}</p>
             </div>
           </section>
         )}
+
+        {/* Como en la novena: después de la oración especial, la Virgen, san José, los gozos y el Niño Jesús */}
+        {navidad && day.dailyPrayers && <CierreNavidad text={day.dailyPrayers} />}
 
         {/* Preguntas */}
         {day.questions.length > 0 && (
@@ -696,9 +701,6 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
             </div>
           </section>
         )}
-
-        {/* Cierre: la Virgen, san José, los gozos y el Niño Jesús */}
-        {navidad && day.dailyPrayers && <CierreNavidad text={day.dailyPrayers} />}
 
         {answered && !feastDay && (
           <div className="mt-8 text-center">

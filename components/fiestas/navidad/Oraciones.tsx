@@ -285,7 +285,7 @@ export function CierreNavidad({ text }: { text: string }) {
   return (
     <section className="mt-10" aria-labelledby="cierre-oracion">
       <div className="mb-5 text-center">
-        <p className="text-sm font-bold uppercase tracking-[0.25em] text-[#f5c867]">Para terminar el día</p>
+        <p className="text-sm font-bold uppercase tracking-[0.25em] text-[#f5c867]">Para concluir la novena de hoy</p>
         <h2 id="cierre-oracion" className="mt-1 font-display text-3xl font-semibold">
           Recemos junto al pesebre
         </h2>
