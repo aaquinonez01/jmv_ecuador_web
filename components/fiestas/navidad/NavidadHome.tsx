@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Camera, Check, Gift, Lock, LogOut, Trophy, Users } from "lucide-react";
+import { Camera, Check, Gift, Lock, LogOut, Users } from "lucide-react";
 import { getComunidades, getFiesta, getMe, hasSession, logout, resetMine } from "@/lib/fiestas/api";
 import { daysBetween } from "@/lib/fiestas/pieces";
 import type { FiestaMe, FiestaPublic } from "@/lib/fiestas/types";
@@ -13,7 +13,6 @@ import CommunityPanel from "../CommunityPanel";
 import { AdminBanner } from "../DayExperience";
 import FiestaSymbol from "../FiestaSymbol";
 import Mural from "../Mural";
-import Ranking from "../Ranking";
 import { FiestaButton, FiestaStyles } from "../ui";
 import { Figura, GOLD_WRAP, RegaloCerrado, WRAPS } from "./Regalo";
 
@@ -240,17 +239,13 @@ export default function NavidadHome({ initial }: { initial: FiestaPublic }) {
         </div>
       </section>
 
-      {/* ── Comunidad, ranking y mural ── */}
+      {/* ── Comunidad y mural ── */}
       {me && (
         <section className="mx-auto max-w-5xl px-4 pb-14">
           <Title icon={Users} kicker="Juntos" title="Tu comunidad" />
           <CommunityPanel slug={slug} days={fiesta.days} onChanged={() => setRefresh((r) => r + 1)} showModes={false} />
         </section>
       )}
-      <section className="mx-auto max-w-3xl px-4 pb-14">
-        <Title icon={Trophy} kicker="Así vamos" title="Ranking" />
-        <Ranking slug={slug} myComunidadId={me?.comunidad?.id} refreshKey={refresh} />
-      </section>
       <section className="mx-auto max-w-5xl px-4 pb-20">
         <Title icon={Camera} kicker="Así lo vivimos" title="La novena en las comunidades" />
         <Mural slug={slug} days={fiesta.days} onNeedAuth={() => setAuth("registro")} refreshKey={refresh} isAdmin={isAdmin}
