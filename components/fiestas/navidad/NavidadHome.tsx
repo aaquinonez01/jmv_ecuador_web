@@ -132,11 +132,17 @@ export default function NavidadHome({ initial }: { initial: FiestaPublic }) {
           <div className="mx-auto flex flex-row items-center gap-3 sm:flex-col">
             <div className="grid h-28 w-28 place-items-center rounded-[2rem] border-2 border-[#ffd36e]/60 bg-[#ffd36e]/10 shadow-[0_0_40px_-8px_rgba(255,211,110,0.6)]">
               <div>
-                <p className="font-display text-5xl font-bold leading-none text-[#ffe7a3]">{toXmas > 0 ? toXmas : "🎉"}</p>
-                {toXmas > 0 && <p className="text-xs font-semibold uppercase tracking-wider text-white/70">{toXmas === 1 ? "día" : "días"}</p>}
+                {toXmas === 1 ? (
+                  <HastaMedianoche />
+                ) : (
+                  <>
+                    <p className="font-display text-5xl font-bold leading-none text-[#ffe7a3]">{toXmas > 0 ? toXmas : "🎉"}</p>
+                    {toXmas > 0 && <p className="text-xs font-semibold uppercase tracking-wider text-white/70">días</p>}
+                  </>
+                )}
               </div>
             </div>
-            <p className="max-w-[9rem] text-sm font-semibold text-white/80">{toXmas > 0 ? "para Navidad" : toXmas === 0 ? "¡Hoy es Navidad!" : "¡Feliz Navidad!"}</p>
+            <p className="max-w-[9rem] text-sm font-semibold text-white/80">{toXmas === 1 ? "para la Noche de Belén ⭐" : toXmas > 0 ? "para Navidad" : toXmas === 0 ? "¡Hoy es Navidad!" : "¡Feliz Navidad!"}</p>
           </div>
         </div>
 
@@ -151,7 +157,7 @@ export default function NavidadHome({ initial }: { initial: FiestaPublic }) {
                 className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-gradient-to-b from-[#ff6b6b] to-[#c42828] px-7 text-lg font-semibold text-white shadow-[0_5px_0_#7f1d1d,0_14px_30px_rgba(211,48,47,0.45)] transition active:translate-y-1 active:shadow-[0_1px_0_#7f1d1d]"
               >
                 <Gift className="h-6 w-6" aria-hidden="true" />
-                {next === today ? "Abrir el regalo de hoy" : `Abrir el regalo del día ${next.dayNumber}`}
+                {next === today ? (toXmas === 0 ? "Vivir la Noche de Belén ⭐" : "Abrir el regalo de hoy") : `Abrir el regalo del día ${next.dayNumber}`}
               </Link>
             ) : (
               <p className="rounded-2xl bg-white/10 px-5 py-3 text-white/85">
@@ -394,3 +400,25 @@ function GiftBox({
   );
 }
 
+/** El 24: horas, minutos y segundos hasta la medianoche de Ecuador (UTC−5, sin horario de verano) */
+function HastaMedianoche() {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  if (now == null) return <p className="font-display text-3xl font-bold leading-none text-[#ffe7a3]">⏳</p>;
+  const ec = new Date(now - 5 * 3600_000);
+  const midnight = Date.UTC(ec.getUTCFullYear(), ec.getUTCMonth(), ec.getUTCDate() + 1, 5);
+  const left = Math.max(0, Math.floor((midnight - now) / 1000));
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return (
+    <div>
+      <p className="font-display text-[1.7rem] font-bold leading-none tabular-nums text-[#ffe7a3]">
+        {pad(Math.floor(left / 3600))}:{pad(Math.floor((left % 3600) / 60))}:{pad(left % 60)}
+      </p>
+      <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-white/70">horas · min · seg</p>
+    </div>
+  );
+}

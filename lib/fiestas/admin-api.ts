@@ -155,6 +155,22 @@ export const setPhotoFeaturedAPI = async (photoId: string, featured: boolean) =>
   (await api().patch(`/admin/fiestas/photos/${photoId}/featured`, { featured })).data;
 export const setPhotoStatusAPI = async (photoId: string, status: PhotoStatus) =>
   (await api().patch(`/admin/fiestas/photos/${photoId}`, { status })).data;
+/** Navidad: regalos para el Niño (los escritos esperan aprobación) */
+export interface AdminGift {
+  userId: string;
+  presetId: string | null;
+  text: string;
+  status: PhotoStatus;
+  createdAt: string;
+  fullName: string | null;
+  email: string | null;
+  comunidad: string | null;
+}
+export const getAdminGiftsAPI = async (fiestaId: string, status?: PhotoStatus) =>
+  (await api().get<AdminGift[]>(`/admin/fiestas/${fiestaId}/regalos`, { params: status ? { status } : {} })).data;
+export const setGiftStatusAPI = async (fiestaId: string, userId: string, status: PhotoStatus) =>
+  (await api().patch(`/admin/fiestas/${fiestaId}/regalos/${userId}`, { status })).data;
+
 export const deletePhotoAPI = async (photoId: string) => {
   await api().delete(`/admin/fiestas/photos/${photoId}`);
 };

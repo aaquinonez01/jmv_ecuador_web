@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ExternalLink,
   Eye,
+  Gift,
   ImagePlus,
   Plus,
   Save,
@@ -33,11 +34,13 @@ import {
   deleteDayAPI,
   deleteFiestaAPI,
   deletePhotoAPI,
+  getAdminGiftsAPI,
   getFiestaAPI,
   listCommunitiesAPI,
   listLeadsAPI,
   listPhotosAPI,
   setCommunityAPI,
+  setGiftStatusAPI,
   setLeadAPI,
   setPhotoFeaturedAPI,
   setPhotoStatusAPI,
@@ -45,6 +48,7 @@ import {
   updateFiestaAPI,
   uploadSymbolImageAPI,
   type AdminDay,
+  type AdminGift,
   type AdminFiesta,
   type AdminPhoto,
   type AdminQuestion,
@@ -55,18 +59,20 @@ import { PIECES, pieceInfo, shortDate } from "@/lib/fiestas/pieces";
 import { hourLabel, MODES, type DayType, type FiestaMode, type PhotoStatus, type QuestionType } from "@/lib/fiestas/types";
 import { STAGES, stageOf } from "@/lib/fiestas/camino";
 
-type Tab = "dias" | "fotos" | "responsables" | "comunidades" | "general";
+type Tab = "dias" | "fotos" | "regalos" | "responsables" | "comunidades" | "general";
 
 export default function FiestaEditor({ id }: { id: string }) {
   const toast = useToastRef();
   const [fiesta, setFiesta] = useState<AdminFiesta | null>(null);
   const [tab, setTab] = useState<Tab>("dias");
   const [pending, setPending] = useState(0);
+  const [pendingGifts, setPendingGifts] = useState(0);
 
   const load = useCallback(async () => {
     try {
       setFiesta(await getFiestaAPI(id));
       setPending((await listPhotosAPI(id, "pending")).length);
+      setPendingGifts((await getAdminGiftsAPI(id, "pending").catch(() => [])).length);
     } catch (e) {
       toast.current.error(adminError(e, "No se pudo cargar la fiesta."));
     }
@@ -108,6 +114,8 @@ export default function FiestaEditor({ id }: { id: string }) {
             [
               ["dias", "Días", Sparkles],
               ["fotos", "Fotos del mural", Camera],
+              // Navidad: los regalos para el Niño que esperan aprobación
+              ...(fiesta.slug.startsWith("navidad") ? ([["regalos", "Regalos para el Niño", Gift]] as const) : []),
               ["responsables", "Responsables", UserCheck],
               ["comunidades", "Comunidades", Users],
               ["general", "General", Settings],
@@ -123,6 +131,9 @@ export default function FiestaEditor({ id }: { id: string }) {
               {label}
               {t === "fotos" && pending > 0 && (
                 <span className="rounded-full bg-amber-400 px-1.5 text-xs font-bold text-slate-900">{pending}</span>
+              )}
+              {t === "regalos" && pendingGifts > 0 && (
+                <span className="rounded-full bg-amber-400 px-1.5 text-xs font-bold text-slate-900">{pendingGifts}</span>
               )}
             </button>
           ))}
@@ -155,6 +166,7 @@ export default function FiestaEditor({ id }: { id: string }) {
           </div>
         )}
         {tab === "fotos" && <PhotosTab id={fiesta.id} onCount={setPending} />}
+        {tab === "regalos" && <GiftsTab id={fiesta.id} onCount={setPendingGifts} />}
         {tab === "responsables" && <LeadsTab />}
         {tab === "comunidades" && <CommunitiesTab fiesta={fiesta} />}
         {tab === "general" && <GeneralTab fiesta={fiesta} onSaved={setFiesta} />}
@@ -836,6 +848,102 @@ function PhotosTab({ id, onCount }: { id: string; onCount: (n: number) => void }
         confirmText="Eliminar"
         variant="danger"
       />
+    </div>
+  );
+}
+
+// ── Navidad: regalos para el Niño ─────────────────────────────────────
+
+function GiftsTab({ id, onCount }: { id: string; onCount: (n: number) => void }) {
+  const toast = useToastRef();
+  const [status, setStatus] = useState<PhotoStatus | "">("pending");
+  const [gifts, setGifts] = useState<AdminGift[] | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const list = await getAdminGiftsAPI(id, status || undefined);
+      setGifts(list);
+      if (status === "pending") onCount(list.length);
+    } catch (e) {
+      toast.current.error(adminError(e, "No se pudieron cargar los regalos."));
+    }
+  }, [id, status, onCount, toast]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const review = async (g: AdminGift, st: PhotoStatus) => {
+    try {
+      await setGiftStatusAPI(id, g.userId, st);
+      const left = status ? (gifts ?? []).filter((x) => x.userId !== g.userId) : (gifts ?? []).map((x) => (x.userId === g.userId ? { ...x, status: st } : x));
+      setGifts(left);
+      if (status === "pending") onCount(left.length);
+    } catch (e) {
+      toast.current.error(adminError(e, "No se pudo guardar."));
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        El 25, cada joven deja un regalo para el Niño que se vuelve su estrella en el cielo de Belén. Los que se eligen de la lista se publican solos; los que
+        escriben con sus palabras esperan aquí tu aprobación. Si rechazas uno, la persona lo ve y puede elegir otro.
+      </p>
+      <div className="flex w-fit rounded-lg border border-slate-200 bg-white p-1">
+        {(
+          [
+            ["pending", "Por aprobar"],
+            ["approved", "En el cielo"],
+            ["rejected", "Rechazados"],
+            ["", "Todos"],
+          ] as [PhotoStatus | "", string][]
+        ).map(([s, label]) => (
+          <button
+            key={s || "all"}
+            type="button"
+            onClick={() => setStatus(s)}
+            className={`rounded-md px-3 py-1.5 text-sm font-medium ${status === s ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {!gifts ? (
+        <div className="flex justify-center py-12">
+          <LoadingSpinner />
+        </div>
+      ) : gifts.length === 0 ? (
+        <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-500">
+          {status === "pending" ? "No hay regalos esperando aprobación. 🎉" : "No hay regalos aquí."}
+        </p>
+      ) : (
+        <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+          {gifts.map((g) => (
+            <li key={g.userId} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold text-slate-900">“{g.text}”</p>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  {g.fullName ?? "—"} · {g.comunidad ?? "Sin comunidad"} · {g.presetId ? "de la lista" : "escrito por la persona"}
+                  {!status && <> · {g.status === "approved" ? "en el cielo" : g.status === "pending" ? "por aprobar" : "rechazado"}</>}
+                </p>
+              </div>
+              <div className="flex shrink-0 gap-1.5">
+                {g.status !== "approved" && (
+                  <Button size="xs" onClick={() => review(g, "approved")} icon={<Check className="h-3.5 w-3.5" />}>
+                    Aprobar
+                  </Button>
+                )}
+                {g.status !== "rejected" && (
+                  <Button size="xs" variant="outline" onClick={() => review(g, "rejected")} icon={<X className="h-3.5 w-3.5" />}>
+                    {g.status === "approved" ? "Quitar del cielo" : "Rechazar"}
+                  </Button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

@@ -116,6 +116,46 @@ export async function consecrate(slug: string) {
   return (await api().post<{ done: boolean; sky: FiestaSky }>(`${base(slug)}/consagracion`)).data;
 }
 
+/* Navidad: el regalo para el Niño y el cielo de Belén */
+export interface GiftPreset {
+  id: string;
+  emoji: string;
+  text: string;
+}
+export interface GiftStar {
+  id: string;
+  name: string;
+  comunidad: string | null;
+  text: string;
+  emoji: string;
+}
+export interface GiftsSky {
+  open: boolean;
+  presets: GiftPreset[];
+  stars: GiftStar[];
+}
+export interface MyGift {
+  presetId: string | null;
+  text: string;
+  status: "pending" | "approved" | "rejected";
+}
+
+export async function getGifts(slug: string) {
+  return (await api().get<GiftsSky>(`${base(slug)}/regalos`)).data;
+}
+
+export async function getMyGift(slug: string) {
+  try {
+    return (await api().get<{ gift: MyGift | null }>(`${base(slug)}/regalo`)).data.gift;
+  } catch {
+    return null;
+  }
+}
+
+export async function giveGift(slug: string, gift: { presetId?: string; text?: string }) {
+  return (await api().post<{ gift: MyGift; points: number }>(`${base(slug)}/regalo`, gift)).data;
+}
+
 /** Foto de recuerdo de un joven con su medalla */
 export interface Keepsake {
   userId: string;

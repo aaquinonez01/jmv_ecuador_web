@@ -45,6 +45,7 @@ import RichText from "./RichText";
 import CaminoStory from "./camino/CaminoStory";
 import { Figura, GOLD_WRAP, RegaloCerrado, WRAPS } from "./navidad/Regalo";
 import { CierreNavidad, PrayerBlocks, splitPrayers } from "./navidad/Oraciones";
+import NocheBelen from "./navidad/NocheBelen";
 import type { Stage } from "@/lib/fiestas/camino";
 import { Confetti, FiestaButton, FiestaStyles, Glass, Sheet } from "./ui";
 
@@ -84,6 +85,8 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
   const [toast, setToast] = useState("");
   const [sharing, setSharing] = useState(false);
   const [feast, setFeast] = useState(false);
+  /** Navidad: el recorrido «La Noche de Belén» del 25 */
+  const [noche, setNoche] = useState(false);
   /** Resalta el propósito cuando se llega a él desde la celebración */
   const [flashPurpose, setFlashPurpose] = useState(false);
 
@@ -123,6 +126,21 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
     }
     setFeast(true);
   }, [feastDay, slug]);
+
+  // Navidad (25 de diciembre): «La Noche de Belén» se abre sola la primera vez
+  const navFeast =
+    state.kind === "ready" && state.fiesta.slug.startsWith("navidad") && state.day.date === state.fiesta.feastDate;
+  useEffect(() => {
+    if (!navFeast) return;
+    const key = `jmv-noche-belen:${slug}`;
+    try {
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, "1");
+    } catch {
+      // sin almacenamiento: se abre igual
+    }
+    setNoche(true);
+  }, [navFeast, slug]);
 
   // La página misma está de fiesta: confeti al llegar y al volver de la celebración
   useEffect(() => {
@@ -449,6 +467,40 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
           </>
         )}
 
+        {/* Navidad: portada del 25 y el recorrido */}
+        {navFeast && (
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="relative mt-8 overflow-hidden rounded-[2rem] border border-[#f5b83d]/60 bg-[#0b1a33] px-6 pb-8 pt-10 text-center shadow-[0_4px_0_rgba(154,101,4,0.55),0_24px_60px_-16px_rgba(245,184,61,0.55)] sm:px-10"
+          >
+            <div
+              aria-hidden="true"
+              className="fiesta-rays absolute left-1/2 top-40 -ml-[450px] -mt-[450px] h-[900px] w-[900px] opacity-50 [background:repeating-conic-gradient(from_0deg,rgba(245,184,61,0.26)_0deg_4deg,transparent_4deg_15deg)] [mask-image:radial-gradient(circle,black_20%,transparent_66%)]"
+            />
+            <p className="relative inline-block rounded-full bg-[#f5b83d] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-[#3b2600] shadow-[0_3px_0_#9a6504]">
+              ¡Hoy nació Jesús!
+            </p>
+            <div className="relative mx-auto mt-5 w-56 sm:w-64">
+              <div aria-hidden="true" className="absolute -inset-6 rounded-full bg-[#f5b83d]/30 blur-3xl" />
+              <FiestaSymbol fiesta={fiesta} earned={isAdmin ? new Set(fiesta.days.map((d) => d.piece)) : earned} className="relative" />
+            </div>
+            <h2
+              className="font-display relative mt-4 bg-gradient-to-b from-[#fff3c4] via-[#f5c867] to-[#e0a11c] bg-clip-text text-4xl font-semibold leading-tight sm:text-5xl"
+              style={{ color: "transparent" }}
+            >
+              La Noche de Belén
+            </h2>
+            <p className="relative mx-auto mt-3 max-w-md text-white/80">
+              Abre el último regalo, enciende la estrella, deja tu regalo para el Niño y mira cómo se llena el cielo con los regalos de todo JMV Ecuador.
+            </p>
+            <FiestaButton tone="gold" className="relative mt-6 px-8 text-lg" onClick={() => setNoche(true)}>
+              <Sparkles className="h-5 w-5" aria-hidden="true" />
+              Vivir la Noche de Belén
+            </FiestaButton>
+          </motion.section>
+        )}
+
         {!feastDay && (
           <>
         {/* Oraciones de todos los días (plegables) */}
@@ -516,7 +568,7 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
         {navidad && day.dailyPrayers && <CierreNavidad text={day.dailyPrayers} />}
 
         {/* Preguntas */}
-        {day.questions.length > 0 && (
+        {day.questions.length > 0 && !navFeast && (
           <section className="mt-10" aria-labelledby="preguntas">
             <h2 id="preguntas" className="mb-4 font-display text-3xl font-semibold">
               {answered ? "Tus respuestas" : "Responde y gana puntos"}
@@ -769,6 +821,29 @@ export default function DayExperience({ slug, dayNumber }: { slug: string; dayNu
           onNeedAuth={() => setAuth(true)}
           onShare={shareFeast}
           sharing={sharing}
+        />
+      )}
+
+      {noche && navFeast && (
+        <NocheBelen
+          slug={slug}
+          fiestaTitle={fiesta.title}
+          dayNumber={dayNumber}
+          questions={day.questions}
+          result={result}
+          onAnswered={(r) => {
+            setResult(r);
+            void getMe(slug).then(setMe);
+          }}
+          me={me}
+          base={fiesta.symbol?.image ?? null}
+          layers={byLayerOrder(
+            fiesta.days.filter((d) => d.layerImage && d.dayNumber !== dayNumber && (isAdmin || earned.has(d.piece))),
+            (d) => d.layerImage,
+          ).map((d) => d.layerImage!)}
+          starLayer={summary?.layerImage ?? "/fiestas/navidad/2-estrella.svg"}
+          onClose={() => setNoche(false)}
+          onNeedAuth={() => setAuth(true)}
         />
       )}
 
