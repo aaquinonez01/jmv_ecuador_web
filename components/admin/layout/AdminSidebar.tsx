@@ -108,7 +108,7 @@ export default function AdminSidebar() {
           label: "Formaciones nacionales",
           href: "/admin/formaciones",
           icon: <Presentation className="h-[18px] w-[18px]" strokeWidth={1.85} />,
-          active: pathname.startsWith("/admin/formaciones"),
+          active: pathname.startsWith("/admin/formaciones") && !pathname.startsWith("/admin/formaciones-interactivas"),
         },
         {
           label: "Enseñanzas",
@@ -233,6 +233,12 @@ export default function AdminSidebar() {
           href: "/admin/fiestas",
           icon: <PartyPopper className="h-[18px] w-[18px]" strokeWidth={1.85} />,
           active: pathname.startsWith("/admin/fiestas"),
+        },
+        {
+          label: "Formaciones interactivas",
+          href: "/admin/formaciones-interactivas",
+          icon: <Sparkles className="h-[18px] w-[18px]" strokeWidth={1.85} />,
+          active: pathname.startsWith("/admin/formaciones-interactivas"),
         },
         {
           label: "Quiz en vivo",

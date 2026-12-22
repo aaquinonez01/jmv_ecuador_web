@@ -22,6 +22,7 @@ const routes = [
   "/formacion",
   "/formacion/ejes",
   "/formacion/santos",
+  "/formacion/maria-madre-de-dios",
   "/jmv-en-el-mundo",
   "/pilares",
   "/quienes-somos",

@@ -4,6 +4,7 @@ import HeroMedia from "@/components/media/HeroMedia";
 import FormacionPilar from "@/components/sections/FormacionPilar";
 import SigueExplorando from "@/components/sections/institucional/SigueExplorando";
 import BibliotecaCta from "@/components/sections/formacion/BibliotecaCta";
+import InteractivasCta from "@/components/sections/formacion/InteractivasCta";
 import { fetchSlots } from "@/lib/api/site-images.server";
 
 export const metadata: Metadata = {
@@ -44,6 +45,7 @@ export default async function FormacionPage() {
         breadcrumbs={[{ label: "Formación" }]}
         carouselLabel="Fotos de formación"
       />
+      <InteractivasCta />
       <FormacionPilar fotos={fotos} />
       <BibliotecaCta className="bg-section-blue pb-16 sm:pb-20" />
       <SigueExplorando items={["ejes", "santos", "unete"]} />
