@@ -784,6 +784,13 @@ function EscenaP1({ group, onReady }: { group: boolean; onReady: () => void }) {
   );
 }
 
+const PISTAS: Record<string, string> = {
+  confusion: "arrastra el círculo «Hombre» encima de «Dios» y suéltalo.",
+  separacion: "arrastra el círculo «Hombre» lejos de «Dios» (hacia la derecha, arriba o abajo) y suéltalo.",
+  cambio: "toca uno de los dos círculos.",
+  division: "toca la cinta blanca «Jesús · una sola Persona».",
+};
+
 /** Pregunta 2 con el juego de Calcedonia */
 function EscenaP2({ group, onReady }: { group: boolean; onReady: () => void }) {
   const [answered, setAnswered] = useState(false);
@@ -793,6 +800,9 @@ function EscenaP2({ group, onReady }: { group: boolean; onReady: () => void }) {
   const [cut, setCut] = useState(0);
   // Al soltar un arrastre no cuenta como toque
   const dragged = useRef(false);
+  const [hint, setHint] = useState<string | null>(null);
+  // Desde la segunda palabra, la pista de la que falta (o la que se tocó)
+  const pista = hint && !found.has(hint) ? hint : found.size >= 2 ? (P2.calcedonia.find((c) => !found.has(c.id))?.id ?? null) : null;
   const all = found.size === P2.calcedonia.length;
   useEffect(() => {
     if (all) onReady();
@@ -814,7 +824,7 @@ function EscenaP2({ group, onReady }: { group: boolean; onReady: () => void }) {
             En el año 451, el Concilio de Calcedonia explicó cómo se unen lo divino y lo humano en Jesús con cuatro palabras. Intenta «romper» la unión y descúbrelas:
           </Parrafo>
           <ul className="mt-2 space-y-1 text-[0.85em] text-white/70">
-            <li>👉 Arrastra «Hombre» encima de «Dios»… y luego lejos.</li>
+            <li>👉 Arrastra «Hombre» encima de «Dios»… y luego aléjalo de «Dios».</li>
             <li>👉 Toca un círculo para intentar convertirlo en el otro.</li>
             <li>👉 Toca la cinta ✂️ para intentar cortar a Jesús en dos.</li>
           </ul>
@@ -834,10 +844,10 @@ function EscenaP2({ group, onReady }: { group: boolean; onReady: () => void }) {
                 ✨<br />Dios
               </motion.button>
               <motion.div
-                drag="x"
+                drag
                 dragSnapToOrigin
                 dragElastic={0.6}
-                dragConstraints={{ left: -110, right: 140 }}
+                dragConstraints={{ left: -110, right: 140, top: -80, bottom: 80 }}
                 onDragStart={() => {
                   dragged.current = true;
                 }}
@@ -845,8 +855,10 @@ function EscenaP2({ group, onReady }: { group: boolean; onReady: () => void }) {
                   setTimeout(() => {
                     dragged.current = false;
                   }, 50);
-                  if (info.offset.x < -45) hit("confusion");
-                  else if (info.offset.x > 55) hit("separacion");
+                  // Hacia «Dios»: mezclarlos. Hacia cualquier otro lado: separarlos
+                  const { x, y } = info.offset;
+                  if (x < -35) hit("confusion");
+                  else if (x > 30 || Math.abs(y) > 35) hit("separacion");
                 }}
                 onTap={() => {
                   if (dragged.current) return;
@@ -886,16 +898,23 @@ function EscenaP2({ group, onReady }: { group: boolean; onReady: () => void }) {
 
           <div className="mt-3 grid grid-cols-2 gap-2">
             {P2.calcedonia.map((c) => (
-              <div
+              <button
                 key={c.id}
+                type="button"
+                onClick={() => !found.has(c.id) && setHint(c.id)}
                 className={`rounded-xl px-3 py-2 text-center text-[0.85em] font-semibold transition ${
-                  found.has(c.id) ? "bg-[#2fa36b]/30 text-white ring-1 ring-[#2fa36b]" : "bg-white/[0.06] text-white/40"
+                  found.has(c.id) ? "bg-[#2fa36b]/30 text-white ring-1 ring-[#2fa36b]" : "bg-white/[0.06] text-white/50 hover:bg-white/10"
                 }`}
               >
-                {found.has(c.id) ? `✓ ${c.nombre}` : "🔒 ¿…?"}
-              </div>
+                {found.has(c.id) ? `✓ ${c.nombre}` : "🔒 ¿…? · pista"}
+              </button>
             ))}
           </div>
+          {!all && pista && (
+            <p className="mt-2 rounded-xl bg-white/[0.07] p-3 text-center text-[0.9em] text-white/85" role="status">
+              💡 Pista: {PISTAS[pista]}
+            </p>
+          )}
 
           {all && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
