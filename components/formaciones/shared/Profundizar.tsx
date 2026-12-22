@@ -3,29 +3,28 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bookmark, BookmarkCheck, ExternalLink } from "lucide-react";
-import { CAMINOS, PROFUNDIZAR, SLUG, TIPO_EMOJI, type CaminoId } from "./contenido";
+import { CAMINOS, TIPO_EMOJI, type CaminoId, type Recurso } from "./tipos";
 
 // «Sigue profundizando»: eliges cuánto tiempo tienes y aparecen lecturas, Padres, libros y
 // santos para completar la formación. Lo que marcas «Me lo llevo» queda guardado en este
 // dispositivo para que lo encuentres al volver.
 
-const KEY = `jmv-profundizar:${SLUG}`;
-
-function leer(): string[] {
+function leer(key: string): string[] {
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    const v = JSON.parse(localStorage.getItem(key) ?? "[]");
     return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
   } catch {
     return [];
   }
 }
 
-export default function Profundizar({ className = "" }: { className?: string }) {
+export default function Profundizar({ slug, recursos, className = "" }: { slug: string; recursos: Recurso[]; className?: string }) {
+  const KEY = `jmv-profundizar:${slug}`;
   const [camino, setCamino] = useState<CaminoId>("hoy");
   const [plan, setPlan] = useState<string[]>([]);
   const [verPlan, setVerPlan] = useState(false);
 
-  useEffect(() => setPlan(leer()), []);
+  useEffect(() => setPlan(leer(KEY)), [KEY]);
 
   const toggle = (titulo: string) => {
     setPlan((p) => {
@@ -39,7 +38,7 @@ export default function Profundizar({ className = "" }: { className?: string }) 
     });
   };
 
-  const lista = verPlan ? PROFUNDIZAR.filter((r) => plan.includes(r.titulo)) : PROFUNDIZAR.filter((r) => r.camino === camino);
+  const lista = verPlan ? recursos.filter((r) => plan.includes(r.titulo)) : recursos.filter((r) => r.camino === camino);
 
   return (
     <section className={`rounded-3xl bg-gradient-to-b from-[#16335f] to-[#0d1f3d] p-5 ring-1 ring-white/10 ${className}`} aria-labelledby="profundizar-titulo">

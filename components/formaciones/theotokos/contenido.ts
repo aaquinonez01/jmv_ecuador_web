@@ -6,17 +6,7 @@
 export const SLUG = "maria-madre-de-dios";
 export const TITULO = "María, Madre de Dios";
 
-export interface Cita {
-  texto: string;
-  fuente: string;
-}
-
-export interface Opcion {
-  texto: string;
-  ok: boolean;
-  /** Lo que se le responde al elegirla */
-  eco: string;
-}
+import { VAT, type Cita, type Opcion, type Oracion, type Recurso, type Tarjeta } from "@/components/formaciones/shared/tipos";
 
 /** Lo que se puede tocar en el ícono */
 export interface PuntoIcono {
@@ -222,12 +212,6 @@ export const P3 = {
 };
 
 // ── ¿Fiel o herejía? ──
-export interface Tarjeta {
-  frase: string;
-  fiel: boolean;
-  porque: string;
-}
-
 export const TARJETAS: Tarjeta[] = [
   { frase: "El niño que María tuvo en brazos es el Hijo eterno de Dios.", fiel: true, porque: "«No es otro que el Hijo eterno del Padre» (CIC 495)." },
   { frase: "Jesús es mitad Dios y mitad hombre.", fiel: false, porque: "No se reparte en mitades: es verdadero Dios y verdadero hombre (CIC 464)." },
@@ -261,11 +245,12 @@ export const VENERAR = {
   },
 };
 
-export const ORACION = {
+export const ORACION: Oracion = {
   titulo: "Bajo tu amparo",
   nota: "Es la oración a María más antigua que se conoce (se encontró en un papiro de hace unos 1.700 años) y ya la llamaba «Madre de Dios».",
-  texto:
+  texto: [
     "Bajo tu amparo nos acogemos, santa Madre de Dios; no deseches las súplicas que te dirigimos en nuestras necesidades, antes bien, líbranos siempre de todo peligro, ¡oh Virgen gloriosa y bendita! Amén.",
+  ],
 };
 
 export const ME_LLEVO = [
@@ -289,38 +274,7 @@ export const FUENTES = [
   "Sagrada Escritura: Lc 1,43; Jn 1,14; Gál 4,4; Ex 3,14",
 ];
 
-// Para seguir profundizando después de la formación, por caminos según el tiempo que se tenga.
-// Solo fuentes de la Iglesia, Padres, santos y autores fieles al Magisterio.
-export type CaminoId = "hoy" | "semana" | "fondo";
-
-export const CAMINOS: { id: CaminoId; emoji: string; titulo: string; sub: string }[] = [
-  { id: "hoy", emoji: "⏱️", titulo: "Tengo 5 minutos", sub: "Para hoy, en el celular" },
-  { id: "semana", emoji: "📖", titulo: "Una lectura esta semana", sub: "Documentos y libros accesibles" },
-  { id: "fondo", emoji: "🎓", titulo: "Estudiarlo a fondo", sub: "Para quien quiere ir a la raíz" },
-];
-
-export type TipoRecurso = "Biblia" | "Iglesia" | "Padres" | "Libro" | "Santos" | "Para visitar";
-
-export const TIPO_EMOJI: Record<TipoRecurso, string> = {
-  Biblia: "📜",
-  Iglesia: "⛪",
-  Padres: "🕯️",
-  Libro: "📚",
-  Santos: "✨",
-  "Para visitar": "🗺️",
-};
-
-export interface Recurso {
-  camino: CaminoId;
-  tipo: TipoRecurso;
-  titulo: string;
-  autor?: string;
-  porque: string;
-  href?: string;
-}
-
-const VAT = "https://www.vatican.va";
-
+// Para seguir profundizando después de la formación (ver shared/Profundizar).
 export const PROFUNDIZAR: Recurso[] = [
   // ── Tengo 5 minutos
   {
