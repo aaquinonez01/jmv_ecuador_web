@@ -288,3 +288,178 @@ export const FUENTES = [
   "Concilio Vaticano II, Lumen Gentium, cap. VIII (n. 53, 61, 66) y Gaudium et spes 22",
   "Sagrada Escritura: Lc 1,43; Jn 1,14; Gál 4,4; Ex 3,14",
 ];
+
+// Para seguir profundizando después de la formación, por caminos según el tiempo que se tenga.
+// Solo fuentes de la Iglesia, Padres, santos y autores fieles al Magisterio.
+export type CaminoId = "hoy" | "semana" | "fondo";
+
+export const CAMINOS: { id: CaminoId; emoji: string; titulo: string; sub: string }[] = [
+  { id: "hoy", emoji: "⏱️", titulo: "Tengo 5 minutos", sub: "Para hoy, en el celular" },
+  { id: "semana", emoji: "📖", titulo: "Una lectura esta semana", sub: "Documentos y libros accesibles" },
+  { id: "fondo", emoji: "🎓", titulo: "Estudiarlo a fondo", sub: "Para quien quiere ir a la raíz" },
+];
+
+export type TipoRecurso = "Biblia" | "Iglesia" | "Padres" | "Libro" | "Santos" | "Para visitar";
+
+export const TIPO_EMOJI: Record<TipoRecurso, string> = {
+  Biblia: "📜",
+  Iglesia: "⛪",
+  Padres: "🕯️",
+  Libro: "📚",
+  Santos: "✨",
+  "Para visitar": "🗺️",
+};
+
+export interface Recurso {
+  camino: CaminoId;
+  tipo: TipoRecurso;
+  titulo: string;
+  autor?: string;
+  porque: string;
+  href?: string;
+}
+
+const VAT = "https://www.vatican.va";
+
+export const PROFUNDIZAR: Recurso[] = [
+  // ── Tengo 5 minutos
+  {
+    camino: "hoy",
+    tipo: "Biblia",
+    titulo: "Lucas 1,39-45",
+    autor: "La Visitación",
+    porque: "Isabel, llena del Espíritu Santo, llama a María «la madre de mi Señor». Léelo despacio y quédate con esa frase.",
+  },
+  {
+    camino: "hoy",
+    tipo: "Biblia",
+    titulo: "Gálatas 4,4-7",
+    autor: "San Pablo",
+    porque: "«Dios envió a su Hijo, nacido de mujer»: el texto más antiguo del Nuevo Testamento que menciona a la madre de Jesús.",
+  },
+  {
+    camino: "hoy",
+    tipo: "Padres",
+    titulo: "Carta a los Efesios, 18",
+    autor: "San Ignacio de Antioquía (hacia el año 110)",
+    porque: "Discípulo de los apóstoles: ya dice que nuestro Dios, Jesucristo, fue llevado en el seno de María. Tres siglos antes de Éfeso.",
+  },
+  {
+    camino: "hoy",
+    tipo: "Santos",
+    titulo: "La Medalla Milagrosa",
+    autor: "Santa Catalina Labouré, 1830",
+    porque:
+      "Nuestra familia vicenciana nace de esa aparición. Reza hoy su jaculatoria: «Oh María sin pecado concebida, ruega por nosotros que recurrimos a ti».",
+  },
+  {
+    camino: "hoy",
+    tipo: "Para visitar",
+    titulo: "Santa María la Mayor (Roma)",
+    porque:
+      "Después del Concilio de Éfeso, el papa Sixto III renovó esta basílica en honor de la Madre de Dios. Busca fotos de los mosaicos de su arco: ¡tienen casi 1.600 años!",
+  },
+  // ── Una lectura esta semana
+  {
+    camino: "semana",
+    tipo: "Iglesia",
+    titulo: "Catecismo de la Iglesia Católica, n. 456-511",
+    porque: "Todo lo que viste hoy, en orden: por qué el Verbo se hizo carne, verdadero Dios y verdadero hombre, y el lugar de María.",
+    href: `${VAT}/archive/catechism_sp/index_sp.html`,
+  },
+  {
+    camino: "semana",
+    tipo: "Iglesia",
+    titulo: "Compendio del Catecismo, n. 85-100",
+    porque: "Lo mismo en preguntas y respuestas cortas. Ideal para repasar o preparar una reunión.",
+    href: `${VAT}/archive/compendium_ccc/documents/archive_2005_compendium-ccc_sp.html`,
+  },
+  {
+    camino: "semana",
+    tipo: "Iglesia",
+    titulo: "Lumen Gentium, capítulo VIII (n. 52-69)",
+    autor: "Concilio Vaticano II",
+    porque: "El capítulo del Concilio dedicado a María: Madre de Dios, madre nuestra y figura de la Iglesia. Corto y muy claro.",
+    href: `${VAT}/archive/hist_councils/ii_vatican_council/documents/vat-ii_const_19641121_lumen-gentium_sp.html`,
+  },
+  {
+    camino: "semana",
+    tipo: "Libro",
+    titulo: "La infancia de Jesús",
+    autor: "Benedicto XVI",
+    porque: "El tercer tomo de su «Jesús de Nazaret». Comenta la Anunciación y la Navidad con fe y con rigor. Perfecto para estas fechas.",
+  },
+  {
+    camino: "semana",
+    tipo: "Libro",
+    titulo: "Dios te salve, Reina y Madre",
+    autor: "Scott Hahn",
+    porque: "Un converso explica, con la Biblia en la mano, por qué los católicos honramos a María. Lenguaje sencillo y lleno de ejemplos.",
+  },
+  {
+    camino: "semana",
+    tipo: "Iglesia",
+    titulo: "Marialis cultus",
+    autor: "San Pablo VI (1974)",
+    porque: "Cómo debe ser una buena devoción a María: bíblica, centrada en Cristo y nunca exagerada. Ayuda a evitar errores.",
+    href: `${VAT}/content/paul-vi/es/apost_exhortations/documents/hf_p-vi_exh_19740202_marialis-cultus.html`,
+  },
+  // ── Estudiarlo a fondo
+  {
+    camino: "fondo",
+    tipo: "Padres",
+    titulo: "Segunda carta a Nestorio",
+    autor: "San Cirilo de Alejandría",
+    porque: "La carta que el Concilio de Éfeso leyó y aprobó como expresión de la fe. Aquí está el corazón del «Theotokos».",
+  },
+  {
+    camino: "fondo",
+    tipo: "Padres",
+    titulo: "Tomo a Flaviano",
+    autor: "San León Magno (449)",
+    porque: "La carta del Papa que preparó Calcedonia: «cada naturaleza conserva lo suyo» en la única Persona del Hijo.",
+  },
+  {
+    camino: "fondo",
+    tipo: "Padres",
+    titulo: "Carta 101 a Cledonio",
+    autor: "San Gregorio Nacianceno",
+    porque: "Un Doctor de la Iglesia que, antes de Éfeso, ya advertía: quien no reconoce a María como Madre de Dios se aparta de la divinidad de Cristo.",
+  },
+  {
+    camino: "fondo",
+    tipo: "Iglesia",
+    titulo: "Redemptoris Mater",
+    autor: "San Juan Pablo II (1987)",
+    porque: "La gran encíclica sobre María en el camino de la Iglesia: su fe, su maternidad y su lugar en nuestra vida.",
+    href: `${VAT}/content/john-paul-ii/es/encyclicals/documents/hf_jp-ii_enc_25031987_redemptoris-mater.html`,
+  },
+  {
+    camino: "fondo",
+    tipo: "Iglesia",
+    titulo: "Catequesis marianas de los miércoles (1995-1997)",
+    autor: "San Juan Pablo II",
+    porque: "Más de setenta catequesis breves sobre María, una por semana. Incluye varias sobre Éfeso y la maternidad divina.",
+  },
+  {
+    camino: "fondo",
+    tipo: "Libro",
+    titulo: "María, Iglesia naciente",
+    autor: "Joseph Ratzinger y Hans Urs von Balthasar",
+    porque: "Dos grandes teólogos explican por qué decir bien quién es María protege lo que creemos sobre Jesús.",
+  },
+  {
+    camino: "fondo",
+    tipo: "Libro",
+    titulo: "La hija de Sión",
+    autor: "Joseph Ratzinger",
+    porque: "María vista desde el Antiguo Testamento: cómo todo Israel esperaba a la «hija de Sión» que daría a luz al Salvador.",
+  },
+  {
+    camino: "fondo",
+    tipo: "Santos",
+    titulo: "Tratado de la verdadera devoción a la Santísima Virgen",
+    autor: "San Luis María Grignion de Montfort",
+    porque: "Un clásico que muchos santos leyeron (también san Juan Pablo II): ir «a Jesús por María». Léelo poco a poco.",
+  },
+];

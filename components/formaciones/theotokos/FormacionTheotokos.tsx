@@ -8,6 +8,7 @@ import { FiestaButton, FiestaStyles } from "@/components/fiestas/ui";
 import { getLessonMine, type LessonMine } from "@/lib/formaciones/api";
 import { IconoArte } from "./Icono";
 import { P1, P2, P3, SLUG, TITULO } from "./contenido";
+import Profundizar from "./Profundizar";
 import Theotokos from "./Theotokos";
 
 // Portada de la formación: qué se descubre, cómo usarla en la comunidad y los dos modos
@@ -118,6 +119,8 @@ export default function FormacionTheotokos() {
             </p>
           </div>
         </div>
+
+        <Profundizar className="mt-10 sm:p-7" />
       </section>
 
       <Theotokos

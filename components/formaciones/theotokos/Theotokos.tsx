@@ -9,6 +9,7 @@ import AuthDialog from "@/components/fiestas/AuthDialog";
 import { errorMessage, hasSession } from "@/lib/fiestas/api";
 import { completeLesson } from "@/lib/formaciones/api";
 import Icono, { IconoArte } from "./Icono";
+import Profundizar from "./Profundizar";
 import {
   CONVERSEN_FINAL,
   FUENTES,
@@ -1388,6 +1389,8 @@ function Cierre({
               )}
             </div>
           )}
+
+          <Profundizar className="mt-5" />
 
           <button
             type="button"
