@@ -390,15 +390,10 @@ function EscenaP2({ group, onReady }: { group: boolean; onReady: () => void }) {
   useEffect(() => {
     if (answered && all) onReady();
   }, [answered, all, onReady]);
-  const opciones = [
-    { texto: "Otros hijos de María y José", ok: false, eco: "Eso dijo Helvidio en el siglo IV, pero la Biblia no lo dice. Sigue las pistas y verás." },
-    { texto: "Parientes cercanos de Jesús", ok: true, eco: "¡Bien! Ahora comprobémoslo con la Biblia en la mano." },
-    { texto: "Los apóstoles", ok: false, eco: "No: el Evangelio distingue a los «hermanos» de los apóstoles (Jn 7,5). Sigue las pistas." },
-  ];
   return (
     <div>
       <Kicker>Pregunta 2 de 3</Kicker>
-      <Encuesta pregunta={P2.pregunta} conversen={P2.conversen} opciones={opciones} group={group} onAnswered={() => setAnswered(true)} />
+      <Encuesta pregunta={P2.pregunta} conversen={P2.conversen} opciones={P2.opciones} group={group} onAnswered={() => setAnswered(true)} />
       {answered && (
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
           <p className="mt-7 font-display text-[1.3em] font-semibold">{P2.intro}</p>

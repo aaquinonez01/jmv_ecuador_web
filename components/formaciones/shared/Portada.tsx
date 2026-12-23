@@ -7,6 +7,8 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock,
+  Download,
+  FileText,
   MonitorPlay,
   Smartphone,
   Sparkles,
@@ -172,6 +174,13 @@ export default function Portada({
                   reunión (proyectar)
                 </FiestaButton>
               </div>
+              <a
+                href={`/formaciones/guias/${slug}.pdf`}
+                download
+                className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white/80 underline-offset-4 hover:text-white hover:underline"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" /> Descargar la guía para el asesor (PDF)
+              </a>
             </div>
             <motion.div
               initial={{ opacity: 0, scale: 0.92, rotate: -2 }}
@@ -209,7 +218,7 @@ export default function Portada({
             ))}
           </div>
 
-          <div className="mt-10 grid gap-4 md:grid-cols-2">
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
             <div className="rounded-3xl bg-white/[0.05] p-6 ring-1 ring-white/10">
               <p className="flex items-center gap-2 font-semibold text-[#ffd36e]">
                 <Smartphone className="h-5 w-5" aria-hidden="true" /> Sola o
@@ -233,6 +242,32 @@ export default function Portada({
                 alzada en el juego y el coordinador puede saltar las pausas.
                 Después, cada uno puede hacerla en su celular para sumar puntos.
               </p>
+            </div>
+            <div className="rounded-3xl bg-[#ffd36e]/10 p-6 ring-1 ring-[#ffd36e]/40">
+              <p className="flex items-center gap-2 font-semibold text-[#ffd36e]">
+                <FileText className="h-5 w-5" aria-hidden="true" /> Sin pantalla:
+                guía impresa
+              </p>
+              <p className="mt-2 leading-relaxed text-white/80">
+                Para el asesor: las mismas preguntas con sus respuestas,
+                dinámicas de grupo en lugar de clics, silencios guiados y
+                tarjetas para recortar.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <a
+                  href={`/formaciones/guias/${slug}.pdf`}
+                  download
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#ffd36e] px-4 py-2 text-sm font-bold text-[#3b2600]"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" /> PDF
+                </a>
+                <Link
+                  href={`/formacion/${slug}/guia`}
+                  className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/30 hover:bg-white/10"
+                >
+                  Verla e imprimirla
+                </Link>
+              </div>
             </div>
           </div>
 

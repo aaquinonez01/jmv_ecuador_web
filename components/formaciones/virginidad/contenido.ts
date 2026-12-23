@@ -116,6 +116,11 @@ export const P1 = {
 export const P2 = {
   pregunta: "Si María no tuvo más hijos, ¿quiénes son los «hermanos de Jesús» de los que habla el Evangelio?",
   conversen: "¿Alguien les ha dicho «la Biblia dice que Jesús tenía hermanos»? ¿Qué respondieron?",
+  opciones: [
+    { texto: "Otros hijos de María y José", ok: false, eco: "Eso dijo Helvidio en el siglo IV, pero la Biblia no lo dice. Sigue las pistas y verás." },
+    { texto: "Parientes cercanos de Jesús", ok: true, eco: "¡Bien! Ahora comprobémoslo con la Biblia en la mano." },
+    { texto: "Los apóstoles", ok: false, eco: "No: el Evangelio distingue a los «hermanos» de los apóstoles (Jn 7,5). Sigue las pistas." },
+  ] satisfies Opcion[],
   intro: "Hagamos de detectives 🔍. Abre las cuatro pistas de la Biblia:",
   pistas: [
     {

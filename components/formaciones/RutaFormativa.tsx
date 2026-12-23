@@ -563,6 +563,10 @@ export default function RutaFormativa({ ruta: r }: { ruta: Ruta }) {
               <MonitorPlay className="h-5 w-5" aria-hidden="true" /> Entra a una
               estación y elige «Modo reunión (proyectar)».
             </p>
+            <p className="mt-2 leading-relaxed">
+              📄 ¿Sin proyector? Cada estación tiene su <b>guía para el asesor en PDF</b>: las preguntas con sus respuestas, dinámicas de
+              grupo, silencios guiados y tarjetas para recortar.
+            </p>
           </div>
         </div>
       </section>

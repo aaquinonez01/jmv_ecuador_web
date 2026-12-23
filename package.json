@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
-    "start": "next start"
+    "start": "next start",
+    "guias:pdf": "node scripts/guias-pdf.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
