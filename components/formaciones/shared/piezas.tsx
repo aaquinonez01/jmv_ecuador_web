@@ -7,6 +7,7 @@ import { Confetti, FiestaButton } from "@/components/fiestas/ui";
 import AuthDialog from "@/components/fiestas/AuthDialog";
 import { errorMessage, hasSession } from "@/lib/fiestas/api";
 import { completeLesson } from "@/lib/formaciones/api";
+import { SiguienteEstacion } from "./NavRuta";
 import Profundizar from "./Profundizar";
 import type { Cita, ErrorDoctrinal, Opcion, Oracion, PasoChat, Recurso, Tarjeta } from "./tipos";
 
@@ -738,6 +739,10 @@ export function Cierre({
               )}
             </div>
           )}
+
+          <div className="mt-5">
+            <SiguienteEstacion slug={slug} compacto />
+          </div>
 
           <Profundizar slug={slug} recursos={recursos} className="mt-5" />
 

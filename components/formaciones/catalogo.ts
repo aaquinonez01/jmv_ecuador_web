@@ -106,3 +106,19 @@ export const RUTA_MARIANA: Serie = {
 export const disponibles = (s: Serie) => s.formaciones.filter((f): f is FormacionDisponible => f.estado === "disponible");
 
 export const PUNTOS_POR_FORMACION = 20;
+
+export const RUTA_HREF = "/formacion/interactivas";
+
+/** Dónde está una formación dentro de la Ruta mariana: número de estación y sus vecinas */
+export function posicion(slug: string) {
+  const lista = RUTA_MARIANA.formaciones;
+  const i = lista.findIndex((f) => f.estado === "disponible" && f.slug === slug);
+  if (i < 0) return null;
+  return {
+    numero: i + 1,
+    total: lista.length,
+    actual: lista[i] as FormacionDisponible,
+    anterior: i > 0 ? lista[i - 1] : null,
+    siguiente: i < lista.length - 1 ? lista[i + 1] : null,
+  };
+}

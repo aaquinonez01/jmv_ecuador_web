@@ -44,19 +44,15 @@ export default function InteractivasCta() {
               Recorrer la Ruta mariana <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </Link>
           </div>
-          <div className="relative order-first mx-auto h-52 w-60 md:order-last md:h-60 md:w-64" aria-hidden="true">
-            {abiertas.map((f, i) => (
-              <Link
-                key={f.slug}
-                href={f.href}
-                tabIndex={-1}
-                className={`absolute w-36 drop-shadow-[0_20px_35px_rgba(0,0,0,0.6)] transition duration-300 hover:z-10 hover:scale-105 ${
-                  i % 2 === 0 ? "left-0 top-0 -rotate-6" : "bottom-0 right-0 rotate-6"
-                }`}
-              >
-                <ArteFormacion arte={f.arte} glow={i % 2 === 1} />
-              </Link>
-            ))}
+          <div className="relative order-first mx-auto h-52 w-72 md:order-last md:h-60 md:w-80" aria-hidden="true">
+            {abiertas.slice(0, 3).map((f, i) => {
+              const pos = ["left-0 top-6 -rotate-12", "left-1/2 top-0 z-10 -translate-x-1/2", "right-0 top-6 rotate-12"][abiertas.length === 1 ? 1 : i];
+              return (
+                <div key={f.slug} className={`absolute w-28 drop-shadow-[0_20px_35px_rgba(0,0,0,0.6)] md:w-32 ${pos}`}>
+                  <ArteFormacion arte={f.arte} glow={i === 1} />
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

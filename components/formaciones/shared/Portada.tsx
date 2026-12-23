@@ -7,6 +7,7 @@ import { CheckCircle2, ChevronRight, Clock, MonitorPlay, Smartphone, Sparkles } 
 import { FiestaButton, FiestaStyles } from "@/components/fiestas/ui";
 import { hasSession } from "@/lib/fiestas/api";
 import { getLessonMine, type LessonMine } from "@/lib/formaciones/api";
+import { EstacionActual, SiguienteEstacion } from "./NavRuta";
 import Profundizar from "./Profundizar";
 import type { Recurso } from "./tipos";
 
@@ -74,6 +75,9 @@ export default function Portada({
                 Ruta mariana
               </Link>
             </nav>
+            <div className="mt-4">
+              <EstacionActual slug={slug} />
+            </div>
             <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4 text-xs font-bold uppercase tracking-[0.22em] text-[#ffd36e]">
               {fecha}
             </motion.p>
@@ -160,6 +164,10 @@ export default function Portada({
         </div>
 
         <Profundizar slug={slug} recursos={recursos} className="mt-10 sm:p-7" />
+
+        <div className="mt-10">
+          <SiguienteEstacion slug={slug} />
+        </div>
       </section>
 
       {flujo({
