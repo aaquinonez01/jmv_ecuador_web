@@ -27,7 +27,7 @@ export const SENALES: Senal[] = [
     y: 58,
     titulo: "Una corona de doce estrellas",
     texto:
-      "Doce, como las tribus de Israel y los apóstoles: María es la madre del pueblo de Dios. La corona dice también que Dios la enalteció como Reina, porque es la madre del Rey.",
+      "Doce, como las tribus de Israel y los apóstoles. Es Reina porque es la Madre del Rey.",
     cita: "Ap 12,1 · Lumen Gentium 59",
   },
   {
@@ -35,7 +35,7 @@ export const SENALES: Senal[] = [
     x: 232,
     y: 150,
     titulo: "Vestida de sol",
-    texto: "María está envuelta en la luz de Dios. No brilla con luz propia: brilla con la luz de su Hijo, el «Sol de justicia» (Mal 3,20).",
+    texto: "No brilla con luz propia: la envuelve la luz de su Hijo.",
     cita: "Ap 12,1",
   },
   {
@@ -44,7 +44,7 @@ export const SENALES: Senal[] = [
     y: 318,
     titulo: "La luna bajo sus pies",
     texto:
-      "La luna, que crece y mengua, es imagen de lo que pasa y se acaba. María ya no está sometida a la muerte ni a la corrupción: vive para siempre con Dios.",
+      "La luna cambia y pasa. María ya no: la muerte no tiene poder sobre ella.",
     cita: "Ap 12,1",
   },
   {
@@ -53,7 +53,7 @@ export const SENALES: Senal[] = [
     y: 270,
     titulo: "Llevada sobre las nubes",
     texto:
-      "En la Biblia, la nube es señal de la presencia de Dios. María no sube por su propio poder: Dios la lleva, en cuerpo y alma, a su gloria. Por eso se dice «Asunción» (ser asumida, llevada).",
+      "La nube es señal de Dios. María no sube sola: Dios la lleva, en cuerpo y alma.",
     cita: "Ex 13,21 · Hch 1,9",
   },
 ];
@@ -77,17 +77,17 @@ export const P1 = {
     {
       texto: "No: al cielo solo llega el alma",
       ok: false,
-      eco: "Hoy, los santos están en el cielo con su alma. Pero Dios no se olvida del cuerpo: al final todos resucitaremos con él (CIC 997). En María, eso ya se cumplió.",
+      eco: "Dios no se olvida del cuerpo: al final todos resucitaremos. En María, eso ya se cumplió.",
     },
     {
       texto: "Sí, porque Dios la llevó a su gloria con su cuerpo",
       ok: true,
-      eco: "¡Así es! No subió por su propio poder: Dios la llevó, en cuerpo y alma. Y no es la única vez que la Biblia cuenta algo así. Míralo:",
+      eco: "¡Así es! Y no es la primera vez en la Biblia. Míralo:",
     },
     {
       texto: "Es una forma bonita de decir que está en nuestro corazón",
       ok: false,
-      eco: "Es más que eso. La Iglesia habla de algo real: María está con Dios en cuerpo y alma, no solo en nuestro recuerdo.",
+      eco: "Es más que eso: es real. María está con Dios en cuerpo y alma.",
     },
   ] satisfies Opcion[],
   llevados: [
@@ -96,27 +96,27 @@ export const P1 = {
       emoji: "🚶",
       titulo: "Enoc",
       cita: "Gn 5,24 · Heb 11,5",
-      texto: "«Enoc anduvo con Dios, y desapareció porque Dios se lo llevó». La carta a los Hebreos dice que fue llevado «sin ver la muerte».",
+      texto: "«Anduvo con Dios, y desapareció porque Dios se lo llevó».",
     },
     {
       id: "elias",
       emoji: "🔥",
       titulo: "Elías",
       cita: "2 Re 2,11",
-      texto: "Mientras Elías conversaba con Eliseo, un carro de fuego los separó, y «Elías subió al cielo en el torbellino».",
+      texto: "Un carro de fuego, y «Elías subió al cielo en el torbellino».",
     },
     {
       id: "jesus",
       emoji: "✝️",
       titulo: "Jesús resucitado",
       cita: "Hch 1,9 · Lc 24,39",
-      texto: "Jesús resucitó con su cuerpo («tóquenme: un fantasma no tiene carne y huesos») y subió al cielo ante sus discípulos. Él es el primero, y abre el camino.",
+      texto: "Resucitó con su cuerpo y subió al cielo. Él abre el camino.",
     },
   ],
   cuerpo: {
     titulo: "¿Cómo es un cuerpo en el cielo?",
     texto:
-      "No es un cuerpo cansado, que se enferma y envejece: es el mismo cuerpo, pero transformado por Dios, glorioso. San Pablo lo compara con una semilla: se siembra algo pequeño y frágil, y brota algo lleno de vida (1 Co 15,42-44).",
+      "El mismo cuerpo, pero glorioso: sin cansancio ni enfermedad. Como una semilla que se vuelve planta (1 Co 15,42-44).",
     limite: "Ojo: no sabemos «dónde» queda el cielo en un mapa. El cielo no es un lugar del universo, sino estar con Dios para siempre. María está ahí, con su cuerpo glorioso.",
   },
   citas: [
@@ -159,13 +159,13 @@ export const P2 = {
   pregunta: "Si la Biblia no cuenta la Asunción, ¿de dónde la saca la Iglesia?",
   conversen: "¿Todo lo que creemos tiene que estar escrito palabra por palabra en la Biblia? ¿Dónde dice la Biblia cuáles libros forman la Biblia?",
   opciones: [
-    { texto: "Se la inventó un papa en 1950", ok: false, eco: "No. Pío XII no inventó nada: declaró algo que los cristianos ya celebraban desde hacía unos 1400 años. Lo verás en la línea del tiempo." },
+    { texto: "Se la inventó un papa en 1950", ok: false, eco: "No: los cristianos ya la celebraban desde hacía 1400 años." },
     {
       texto: "De la Biblia leída en la Tradición viva de la Iglesia",
       ok: true,
-      eco: "¡Exacto! La Palabra de Dios nos llega por la Escritura y por la Tradición, que brotan de la misma fuente divina (Dei Verbum 9). Y la Biblia sí deja pistas. Vamos a verlas.",
+      eco: "¡Exacto! Escritura y Tradición van juntas. Y la Biblia sí deja pistas:",
     },
-    { texto: "De una visión que tuvo un santo", ok: false, eco: "No. Los dogmas no se apoyan en revelaciones privadas, sino en la Revelación que Dios confió a toda la Iglesia." },
+    { texto: "De una visión que tuvo un santo", ok: false, eco: "No: los dogmas no se apoyan en visiones privadas." },
   ] satisfies Opcion[],
   // El Arca de la Alianza y María: 2 Sam 6 y Lc 1
   parejas: [
@@ -177,13 +177,13 @@ export const P2 = {
   arca: {
     titulo: "María es el Arca de la nueva Alianza",
     texto:
-      "El arca guardaba las tablas de la Ley, el maná y la vara de Aarón (Heb 9,4). María llevó en su seno a Jesús: la Palabra de Dios, el Pan de vida y el Sumo Sacerdote. Por eso la llamamos, en las letanías, «Arca de la Alianza».",
+      "El arca llevaba la Ley, el maná y la vara del sacerdote. María llevó a Jesús: la Palabra, el Pan de vida y el Sacerdote.",
   },
   apocalipsis: {
     titulo: "Y el Arca apareció… en el cielo",
     cita: "Ap 11,19–12,1",
     texto:
-      "San Juan ve abrirse el templo de Dios en el cielo, y aparece el arca de la alianza. Y enseguida: «una gran señal en el cielo: una mujer vestida del sol». La mujer que da a luz al Niño que regirá las naciones (Ap 12,5) está en el cielo.",
+      "San Juan ve el arca en el cielo… y enseguida, a la mujer vestida de sol. El Arca de la nueva Alianza está en el cielo.",
   },
   dato:
     "Un dato precioso: la traducción griega antigua de la Biblia llama a la madera del arca «madera incorruptible» (Ex 25,10). La tradición vio ahí a María: el arca que no se corrompe.",
@@ -208,55 +208,12 @@ export const P2 = {
 
 // ── Lo que la Iglesia siempre creyó: Padres, concilios y magisterio ──
 export const LINEA = [
-  {
-    fecha: "Siglo I",
-    emoji: "📜",
-    titulo: "La Biblia y los apóstoles",
-    texto: "María vive con el discípulo amado (Jn 19,27) y reza con la primera comunidad (Hch 1,14). La Escritura no cuenta su final, pero deja las pistas que acabamos de ver.",
-  },
-  {
-    fecha: "Siglo V",
-    emoji: "⛪",
-    titulo: "Jerusalén celebra a María",
-    texto: "En Jerusalén se celebra cada 15 de agosto una gran fiesta de la Madre de Dios, que con el tiempo se llamará la «Dormición»: el paso de María de esta vida a Dios.",
-  },
-  {
-    fecha: "Hacia el año 600",
-    emoji: "👑",
-    titulo: "La fiesta se extiende",
-    texto: "El emperador Mauricio manda celebrar la Dormición de María el 15 de agosto en todo el Imperio. Pronto se celebra también en Roma.",
-  },
-  {
-    fecha: "Siglos VII-VIII",
-    emoji: "🕯️",
-    titulo: "Los Padres de la Iglesia la predican",
-    texto:
-      "San Germán de Constantinopla, san Andrés de Creta y san Juan Damasceno predican que el cuerpo de la Madre de Dios no conoció la corrupción del sepulcro: convenía que quien llevó en su seno a la Vida fuera llevada junto a su Hijo.",
-  },
-  {
-    fecha: "Siglos IX-XIX",
-    emoji: "🙏",
-    titulo: "Toda la Iglesia lo cree y lo canta",
-    texto: "Durante siglos, en Oriente y en Occidente, se celebra la fiesta, se predica en las homilías y se reza en el Rosario: es el cuarto misterio glorioso.",
-  },
-  {
-    fecha: "1946",
-    emoji: "✉️",
-    titulo: "El papa pregunta a todos los obispos",
-    texto: "Pío XII escribe a todos los obispos del mundo: «¿Creen ustedes y sus fieles en la Asunción? ¿Se puede definir?». La respuesta es casi unánime: sí.",
-  },
-  {
-    fecha: "1 de noviembre de 1950",
-    emoji: "✨",
-    titulo: "Pío XII lo proclama dogma",
-    texto: "Con la constitución Munificentissimus Deus, el papa define solemnemente la Asunción ante una multitud en la plaza de San Pedro.",
-  },
-  {
-    fecha: "1964 y 1992",
-    emoji: "📘",
-    titulo: "El Concilio y el Catecismo",
-    texto: "El Concilio Vaticano II la enseña en Lumen Gentium 59, y el Catecismo la recoge en el n. 966.",
-  },
+  { fecha: "Siglo I", emoji: "📜", titulo: "La Biblia deja pistas", texto: "No cuenta su final, pero sí el Arca y la mujer del Apocalipsis." },
+  { fecha: "Siglo V", emoji: "⛪", titulo: "Jerusalén la celebra", texto: "Cada 15 de agosto, fiesta de la Madre de Dios." },
+  { fecha: "Hacia el año 600", emoji: "👑", titulo: "Fiesta en todo el Imperio", texto: "Y pronto también en Roma." },
+  { fecha: "Siglos VII-VIII", emoji: "🕯️", titulo: "Los Padres la predican", texto: "San Juan Damasceno, san Germán, san Andrés de Creta." },
+  { fecha: "1950", emoji: "✨", titulo: "Pío XII la proclama dogma", texto: "Después de preguntar a todos los obispos: casi todos dijeron sí." },
+  { fecha: "1964 y 1992", emoji: "📘", titulo: "Concilio y Catecismo", texto: "Lumen Gentium 59 y Catecismo 966." },
 ];
 
 export const P2B = {
@@ -303,61 +260,61 @@ export const RAPIDAS = [
     emoji: "🕊️",
     pregunta: "¿María murió antes de ser llevada al cielo?",
     respuesta:
-      "El dogma no lo dice: Pío XII escribió «cumplido el curso de su vida terrena» y dejó la pregunta abierta. La tradición de Oriente habla de su «Dormición» (se durmió en el Señor), y san Juan Pablo II enseñó que lo más probable es que muriera como su Hijo, para después resucitar. Lo que es dogma es que su cuerpo no quedó en el sepulcro.",
+      "El dogma no lo define. Muchos santos piensan que murió como su Hijo y resucitó; Oriente lo llama «Dormición».",
   },
   {
     id: "tumba",
     emoji: "🪦",
     pregunta: "¿Y dónde está su tumba?",
     respuesta:
-      "En Jerusalén, junto al huerto de Getsemaní, se venera desde muy antiguo la «Tumba de la Virgen»… vacía. A diferencia de los apóstoles y de tantos santos, cuyos restos se veneran, ninguna iglesia ha dicho nunca tener el cuerpo de María.",
+      "En Jerusalén, junto a Getsemaní… y está vacía. Ninguna iglesia ha dicho nunca tener su cuerpo.",
   },
   {
     id: "reina",
     emoji: "👑",
     pregunta: "¿Por qué la llamamos Reina?",
     respuesta:
-      "En el Israel antiguo, la reina era la madre del rey: Salomón hizo poner un trono para su madre Betsabé a su derecha (1 Re 2,19). Jesús es el Rey, y María es la Reina Madre que intercede ante Él. Es el quinto misterio glorioso.",
+      "En Israel, la reina era la madre del rey (1 Re 2,19). Jesús es el Rey; María, la Reina Madre.",
   },
   {
     id: "jn313",
     emoji: "📖",
     pregunta: "Pero Jesús dijo: «nadie ha subido al cielo sino el que bajó del cielo» (Jn 3,13)",
     respuesta:
-      "Jesús habla de sí mismo: nadie subió al cielo por su propio poder para conocer los secretos de Dios y contárnoslos, solo Él, que viene del Padre. María no subió sola: fue llevada, como Enoc y Elías.",
+      "Nadie subió por su propio poder, solo Jesús. María no subió sola: fue llevada.",
   },
   {
     id: "importa",
     emoji: "💡",
     pregunta: "¿Y a mí qué me cambia que María esté en el cielo?",
     respuesta:
-      "¡Mucho! María es como la hermana mayor que ya llegó a la meta: lo que Dios hizo en ella, lo quiere hacer en ti. Tu cuerpo, tus seres queridos que murieron, tu historia: nada está destinado a perderse.",
+      "María llegó primero a la meta. Lo que Dios hizo en ella, lo quiere hacer en ti.",
   },
 ];
 
 // ── Pregunta 3: si esperamos al Salvador, ¿cómo María ya está en el cielo escuchándonos? ──
 export const P3 = {
-  pregunta: "Si todavía esperamos que Jesús vuelva y los muertos resuciten al final, ¿cómo es posible que María ya esté en el cielo escuchándonos?",
+  pregunta: "Si todavía esperamos que Jesús vuelva, ¿cómo María ya está en el cielo escuchándonos?",
   conversen: "Cuando muere alguien que queremos, ¿dónde creen que está ahora? ¿Esperando dormido, o ya con Dios?",
   chat: [
     {
       pregunta: "En la cruz, Jesús le dice al buen ladrón: «Te aseguro que hoy estarás conmigo en el paraíso» (Lc 23,43). ¿Cuándo?",
       opciones: [
-        { texto: "Hoy mismo", ok: true, eco: "¡Exacto! No le dice «al fin del mundo», sino «hoy». Quien muere en gracia de Dios no tiene que esperar para estar con Él." },
+        { texto: "Hoy mismo", ok: true, eco: "¡Exacto! «Hoy», no «al fin del mundo»." },
         { texto: "Al fin del mundo", ok: false, eco: "Jesús dice «hoy». Quien muere en la amistad de Dios va a estar con Él ya, sin esperar al fin del mundo (CIC 1023)." },
       ],
     },
     {
       pregunta: "En la Transfiguración, Moisés y Elías aparecen y conversan con Jesús (Mt 17,3). Moisés había muerto hacía siglos. ¿Estaba dormido sin saber nada?",
       opciones: [
-        { texto: "No, estaba vivo para Dios", ok: true, eco: "Así es. Jesús lo dijo: Dios «no es Dios de muertos, sino de vivos, porque para Él todos están vivos» (Lc 20,38)." },
+        { texto: "No, estaba vivo para Dios", ok: true, eco: "Así es: para Dios «todos están vivos» (Lc 20,38)." },
         { texto: "Sí, estaba dormido", ok: false, eco: "No: ¡conversaba con Jesús! Para Dios «todos están vivos» (Lc 20,38). Los que mueren en Él no están dormidos sin saber nada." },
       ],
     },
     {
       pregunta: "En el Apocalipsis, los ancianos del cielo presentan «copas de oro llenas de incienso, que son las oraciones de los santos» (Ap 5,8). ¿Las oraciones de la tierra llegan al cielo?",
       opciones: [
-        { texto: "Sí, y los del cielo las presentan a Dios", ok: true, eco: "¡Eso es la comunión de los santos! Los que están con Dios no se desentienden de nosotros: interceden por nosotros (CIC 956)." },
+        { texto: "Sí, y los del cielo las presentan a Dios", ok: true, eco: "¡Eso es la comunión de los santos! Interceden por nosotros." },
         { texto: "No, el cielo no se entera", ok: false, eco: "El Apocalipsis dice lo contrario: en el cielo se presentan a Dios las oraciones de la tierra (Ap 5,8). Los santos interceden por nosotros (CIC 956)." },
       ],
     },
@@ -367,33 +324,33 @@ export const P3 = {
       id: "hoy",
       emoji: "🕊️",
       titulo: "Hoy, al morir",
-      texto: "El alma de quien muere en gracia de Dios, ya purificada, va a estar con Dios y lo ve cara a cara. No espera dormida.",
+      texto: "El alma de quien muere en Dios ya está con Él.",
       cita: "Lc 23,43 · Catecismo, n. 1023",
     },
     {
       id: "final",
       emoji: "🎺",
       titulo: "Al final, cuando Jesús vuelva",
-      texto: "Esperamos la segunda venida de Jesús. Entonces resucitarán los cuerpos y se unirán a sus almas: la salvación será completa, para todos.",
+      texto: "Resucitarán los cuerpos de todos.",
       cita: "1 Tes 4,16 · Catecismo, n. 997-1001",
     },
     {
       id: "maria",
       emoji: "💙",
       titulo: "María: ya, las dos cosas",
-      texto: "Los santos están ya con Dios en alma, y esperan la resurrección de su cuerpo. María es la única que ya vive con Dios en cuerpo y alma, junto a Jesús: Dios le adelantó lo que nos dará a todos.",
+      texto: "Ya está con Dios en cuerpo y alma: Dios le adelantó lo que nos dará a todos.",
       cita: "Catecismo, n. 966 y 974",
     },
   ],
   clave: {
     titulo: "Lo que esperamos es la plenitud, no el comienzo.",
     texto:
-      "Esperar la venida del Salvador no quiere decir que los que murieron en Él estén lejos de Dios. Quiere decir que todavía falta lo último: la resurrección de los cuerpos y el mundo nuevo. Y en María, eso ya empezó.",
+      "Los que murieron en Dios ya están con Él. Lo que falta es la resurrección de los cuerpos… y en María ya empezó.",
   },
   escucha: {
     titulo: "¿Y cómo puede escucharnos a todos a la vez?",
     texto:
-      "María no es Dios: no lo sabe todo ni está en todas partes por su poder. Pero vive en Dios, fuera de nuestro tiempo, y Dios le concede conocer y presentarle las súplicas de sus hijos. Es como pedirle a tu mamá que rece por ti… solo que ella está junto al Hijo.",
+      "No por su propio poder: vive en Dios, y Él le concede escucharnos. Es como pedirle a tu mamá que rece por ti… solo que ella está junto a Jesús.",
     ejemplo: "Así como en la tierra pides a un amigo «reza por mí», en el cielo pides lo mismo a María y a los santos. No compiten con Jesús: rezan contigo a Jesús (1 Tim 2,5 y Sant 5,16 van juntos).",
   },
   citas: [

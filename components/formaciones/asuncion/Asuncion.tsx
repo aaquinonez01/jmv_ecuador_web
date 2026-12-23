@@ -10,7 +10,6 @@ import {
   Citas,
   Conclusion,
   Conversen,
-  Ejemplo,
   Encuesta,
   Errores,
   JuegoTarjetas,
@@ -33,7 +32,6 @@ import {
   ORACION,
   P1,
   P2,
-  P2B,
   P3,
   PROFUNDIZAR,
   RAPIDAS,
@@ -55,7 +53,6 @@ type StepId =
   | "cuerpo"
   | "p2"
   | "linea"
-  | "p2b"
   | "rapidas"
   | "p3"
   | "silencio"
@@ -72,8 +69,7 @@ const STEPS: Paso<StepId>[] = [
   { id: "asc", next: "Un momento de silencio" },
   { id: "cuerpo", next: "Segunda pregunta" },
   { id: "p2", next: "Lo que la Iglesia siempre creyó" },
-  { id: "linea", next: "¿Y por qué recién en 1950?" },
-  { id: "p2b", next: "Preguntas que siempre salen" },
+  { id: "linea", next: "Preguntas que siempre salen" },
   { id: "rapidas", next: "Tercera pregunta" },
   { id: "p3", next: "Un momento con María" },
   { id: "silencio", next: "¿Qué llega al cielo?" },
@@ -162,13 +158,6 @@ export default function Asuncion({
             return <EscenaP2 group={group} onReady={r} />;
           case "linea":
             return <EscenaLinea group={group} onReady={r} />;
-          case "p2b":
-            return (
-              <Chat kicker="Una duda más" pregunta={P2B.pregunta} conversen={P2B.conversen} pasos={P2B.chat} group={group} onReady={r}>
-                <Conclusion titulo={P2B.conclusion.titulo}>{P2B.conclusion.texto}</Conclusion>
-                <Citas citas={[DEFINICION]} />
-              </Chat>
-            );
           case "rapidas":
             return <EscenaRapidas group={group} onReady={r} />;
           case "p3":
@@ -180,8 +169,7 @@ export default function Asuncion({
                   <p className="font-display text-[1.2em] font-semibold">👂 {P3.escucha.titulo}</p>
                   <p className="mt-2 leading-relaxed text-white/85">{P3.escucha.texto}</p>
                 </div>
-                <Ejemplo titulo="💡 Como en la tierra">{P3.escucha.ejemplo}</Ejemplo>
-                <Citas citas={P3.citas} />
+                <Citas citas={P3.citas.slice(0, 1)} />
                 <Errores items={P3.errores} titulo="⚠️ Cuidado con estas ideas · tócalas" />
               </Chat>
             );
@@ -282,7 +270,7 @@ function EscenaSenal({ group, onReady }: { group: boolean; onReady: () => void }
       <Kicker>Primero, mira</Kicker>
       <Titulo>Una gran señal en el cielo</Titulo>
       <Parrafo>
-        San Juan vio en el cielo a una mujer vestida de sol (Ap 12,1). La Iglesia ve en ella a María, llevada a la gloria. Toca los cuatro detalles del ícono para descubrir lo que dicen.
+        La mujer vestida de sol (Ap 12,1): la Iglesia ve en ella a María. Toca los cuatro detalles.
       </Parrafo>
       <div className={`mt-5 grid items-start gap-5 ${group ? "sm:grid-cols-[minmax(0,320px)_1fr]" : ""}`}>
         <Asunta
@@ -317,7 +305,7 @@ function EscenaSenal({ group, onReady }: { group: boolean; onReady: () => void }
                   Assumpta est Maria
                 </p>
                 <p className="text-[0.9em] text-white/85">
-                  «María fue llevada al cielo». Así canta la liturgia del 15 de agosto: <b>Asunción</b> viene de «asumir», ser tomada, llevada por Dios.
+                  «María fue llevada al cielo»: eso significa <b>Asunción</b>.
                 </p>
               </div>
               <Citas citas={[SENALES_CITA]} />
@@ -345,7 +333,7 @@ function EscenaP1({ group, onReady }: { group: boolean; onReady: () => void }) {
       {answered && (
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
           <p className="mt-7 font-display text-[1.3em] font-semibold">No es la primera vez en la Biblia ☁️</p>
-          <p className="text-[0.9em] text-white/70">La Escritura cuenta de otros que llegaron a Dios con su cuerpo. Tócalos:</p>
+          <p className="text-[0.9em] text-white/70">Tócalos:</p>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {P1.llevados.map((x) => {
               const on = active === x.id;
@@ -395,8 +383,7 @@ function EscenaP1({ group, onReady }: { group: boolean; onReady: () => void }) {
                 </div>
                 <p className="mt-3 leading-relaxed">{P1.cuerpo.texto}</p>
               </div>
-              <p className="mt-3 rounded-2xl bg-white/[0.06] p-3 text-[0.85em] leading-relaxed text-white/75">⚠️ {P1.cuerpo.limite}</p>
-              <Citas citas={P1.citas} />
+              <Citas citas={P1.citas.slice(0, 1)} />
               <Errores items={P1.errores} titulo="⚠️ Cuidado con estas ideas · tócalas" />
             </motion.div>
           )}
@@ -578,9 +565,7 @@ function EscenaP2({ group, onReady }: { group: boolean; onReady: () => void }) {
       {answered && (
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
           <p className="mt-7 font-display text-[1.3em] font-semibold">Pista: el Arca de la Alianza 📦</p>
-          <p className="text-[0.9em] text-white/70">
-            San Lucas cuenta la visita de María a Isabel con las mismas palabras con que la Biblia cuenta el viaje del arca a Jerusalén. Toca una frase del arca y luego su pareja de María.
-          </p>
+          <p className="text-[0.9em] text-white/70">San Lucas cuenta la visita de María como el viaje del arca. Une cada frase con su pareja.</p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <div className="space-y-2">
               <p className="text-center text-[0.75em] font-bold uppercase tracking-wider text-[#ffd36e]">📦 El arca · 2 Samuel 6</p>
@@ -638,16 +623,6 @@ function EscenaP2({ group, onReady }: { group: boolean; onReady: () => void }) {
                 <p className="font-display text-[1.25em] font-semibold">{P2.apocalipsis.titulo}</p>
                 <p className="mt-1 leading-relaxed">{P2.apocalipsis.texto}</p>
               </div>
-              <p className="mt-3 rounded-2xl bg-white/[0.06] p-3 text-[0.85em] leading-relaxed text-white/75">🪵 {P2.dato}</p>
-              <p className="mt-6 font-semibold">Y otras pistas que la Iglesia lee juntas:</p>
-              <ul className="mt-2 space-y-2">
-                {P2.pistas.map((p) => (
-                  <li key={p.cita} className="rounded-2xl bg-white/[0.07] p-3 text-[0.92em] leading-relaxed">
-                    <b className="text-[#ffd36e]">{p.cita}</b> · {p.texto}
-                  </li>
-                ))}
-              </ul>
-              <Citas citas={P2.citas} />
               <Errores items={[P2.error]} titulo="⚠️ Cuidado con esta idea · tócala" />
             </motion.div>
           )}
@@ -667,7 +642,7 @@ function EscenaLinea({ group, onReady }: { group: boolean; onReady: () => void }
     <div>
       <Kicker>Padres, concilios y magisterio</Kicker>
       <Titulo>Lo que la Iglesia siempre creyó</Titulo>
-      <Parrafo>La Asunción no apareció de repente en 1950. Recorre la historia y mira cómo la fe del pueblo de Dios fue creciendo:</Parrafo>
+      <Parrafo>¿Un invento de 1950? Recorre la historia:</Parrafo>
       <ol className="relative mt-5 space-y-3 border-l-2 border-[#ffd36e]/40 pl-5">
         {LINEA.slice(0, n).map((m) => (
           <motion.li key={m.titulo} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} className="relative rounded-2xl bg-white/[0.07] p-4">
@@ -690,7 +665,8 @@ function EscenaLinea({ group, onReady }: { group: boolean; onReady: () => void }
         </button>
       ) : (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-          <Conclusion titulo="Unos 1400 años celebrándola…">…antes de que se proclamara como dogma. Pío XII no inventó una novedad: puso en palabras solemnes lo que toda la Iglesia ya creía y rezaba.</Conclusion>
+          <Conclusion titulo="Un dogma no inventa: declara.">1400 años celebrándola antes de 1950. Pío XII puso por escrito lo que la Iglesia ya creía.</Conclusion>
+          <Citas citas={[DEFINICION]} />
           {group && <Conversen group>¿Qué les llama más la atención de esta historia? ¿Sabían que la fiesta del 15 de agosto es tan antigua?</Conversen>}
         </motion.div>
       )}
@@ -710,7 +686,7 @@ function EscenaRapidas({ group, onReady }: { group: boolean; onReady: () => void
       <Kicker>Seguro te las han hecho</Kicker>
       <Titulo>Preguntas que siempre salen</Titulo>
       <Parrafo>
-        Ábrelas todas: así tendrás la respuesta cuando alguien te pregunte.{group ? " Antes de abrir cada una, pregunten: «¿y ustedes qué responderían?»." : ""}
+        Ábrelas todas.{group ? " Antes de abrir cada una, pregunten: «¿y ustedes qué responderían?»." : ""}
       </Parrafo>
       <div className="mt-5 space-y-2">
         {RAPIDAS.map((p) => {
@@ -878,7 +854,7 @@ function EscenaCompromiso({ group, elegido, onPick }: { group: boolean; elegido:
       <Kicker>Ahora te toca a ti</Kicker>
       <Titulo>Mi compromiso</Titulo>
       <Parrafo>
-        María llegó a la meta y nos espera. Elige un paso concreto para esta semana que te acerque al cielo.{group ? " Cada uno lo elige en silencio, en su corazón." : ""}
+        Elige un paso para esta semana.{group ? " Cada uno lo elige en silencio, en su corazón." : ""}
       </Parrafo>
       <div className="mt-5 grid gap-2" role="radiogroup" aria-label="Elige tu compromiso">
         {COMPROMISOS.map((c) => {

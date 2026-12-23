@@ -161,7 +161,7 @@ export default function Portada({
                   avance y sumar los puntos.
                 </p>
               )}
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <FiestaButton
                   onClick={() => setMode("solo")}
                   className="text-lg"
@@ -169,18 +169,18 @@ export default function Portada({
                   <Smartphone className="h-5 w-5" aria-hidden="true" />{" "}
                   {mine?.done ? "Volver a vivirla" : "Empezar"}
                 </FiestaButton>
+                <a
+                  href={`/formaciones/guias/${slug}.pdf`}
+                  download
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-white px-5 font-semibold text-[#0f2547] shadow-[0_4px_0_#9fb3cf] transition hover:bg-[#f2f6fc] active:translate-y-[3px]"
+                >
+                  <Download className="h-5 w-5" aria-hidden="true" /> Descargar en PDF
+                </a>
                 <FiestaButton tone="glass" onClick={() => setMode("grupo")}>
                   <MonitorPlay className="h-5 w-5" aria-hidden="true" /> Modo
                   reunión (proyectar)
                 </FiestaButton>
               </div>
-              <a
-                href={`/formaciones/guias/${slug}.pdf`}
-                download
-                className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white/80 underline-offset-4 hover:text-white hover:underline"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" /> Descargar la guía para el asesor (PDF)
-              </a>
             </div>
             <motion.div
               initial={{ opacity: 0, scale: 0.92, rotate: -2 }}
