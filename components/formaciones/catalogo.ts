@@ -1,124 +1,107 @@
-// Catálogo de formaciones interactivas para las páginas que las presentan (/formacion y
-// /formacion/interactivas). Cada formación vive en su carpeta; aquí solo su ficha.
-// La Ruta mariana recorre los cuatro dogmas marianos en el orden en que la Iglesia los
-// proclamó. Para abrir una estación nueva: crear su formación y pasarla a `disponible`.
+// Catálogo de formaciones interactivas: eje → ruta → estación (formación).
+// Las rutas y estaciones se administran en /admin/formaciones-interactivas y llegan del
+// backend (lib/formaciones/catalogo.server.ts). Aquí quedan los tipos, los cinco ejes
+// (fijos, los mismos de itinerarios y biblioteca) y el registro de las formaciones que
+// ya tienen su contenido programado en la web: el slug las une con el catálogo.
 
 export type ArteId = "icono" | "medalla" | "manto";
 
-interface Base {
-  /** Nombre del dogma */
-  dogma: string;
-  /** Cuándo y cómo lo proclamó la Iglesia */
-  proclamado: string;
-  titulo: string;
-  /** Fiesta litúrgica relacionada */
-  fiesta: string;
-  /** La pregunta que engancha */
-  gancho: string;
-}
-
-export interface FormacionDisponible extends Base {
-  estado: "disponible";
-  slug: string;
-  href: string;
-  /** Palabra clave (en cursiva bajo el título) */
-  clave: string;
-  /** Lo que se hace en ella */
-  incluye: string[];
-  arte: ArteId;
-}
-
-export interface FormacionPronto extends Base {
-  estado: "pronto";
-  emoji: string;
-}
-
-export type FichaFormacion = FormacionDisponible | FormacionPronto;
-
-export interface Serie {
-  id: string;
-  nombre: string;
-  lema: string;
-  subtitulo: string;
-  texto: string;
-  formaciones: FichaFormacion[];
-}
-
-export const RUTA_MARIANA: Serie = {
-  id: "mariana",
-  nombre: "Ruta mariana",
-  lema: "Conoce a tu Madre",
-  subtitulo: "Los cuatro dogmas marianos",
-  texto:
-    "Somos Juventudes Marianas Vicencianas: María está en nuestro nombre. Esta ruta recorre las cuatro verdades sobre María que la Iglesia ha proclamado como dogmas de fe, con preguntas reales, juegos y momentos de oración, para que puedas amarla mejor y explicarla sin miedo.",
-  formaciones: [
-    {
-      estado: "disponible",
-      dogma: "Maternidad divina",
-      proclamado: "Concilio de Éfeso, 431",
-      slug: "maria-madre-de-dios",
-      href: "/formacion/maria-madre-de-dios",
-      titulo: "María, Madre de Dios",
-      clave: "Theotokos",
-      fiesta: "1 de enero",
-      gancho: "¿Cómo puede ser Madre de Dios si Dios es eterno?",
-      incluye: ["Un ícono para descubrir", "El juego de Calcedonia", "¿Fiel o herejía?"],
-      arte: "icono",
-    },
-    {
-      estado: "disponible",
-      dogma: "Virginidad perpetua",
-      proclamado: "Constantinopla II, 553 · Letrán, 649",
-      slug: "virginidad-perpetua",
-      href: "/formacion/virginidad-perpetua",
-      titulo: "María, siempre Virgen",
-      clave: "Aeiparthenos",
-      fiesta: "Todo el año",
-      gancho: "¿Virgen antes, durante y después del parto? ¿Y los «hermanos» de Jesús?",
-      incluye: ["Las tres estrellas del manto", "Detectives de la Biblia", "Amar como José"],
-      arte: "manto",
-    },
-    {
-      estado: "disponible",
-      dogma: "Inmaculada Concepción",
-      proclamado: "Pío IX, 1854",
-      slug: "inmaculada-concepcion",
-      href: "/formacion/inmaculada-concepcion",
-      titulo: "María, Inmaculada Concepción",
-      clave: "Kejaritoméne · llena de gracia",
-      fiesta: "8 de diciembre",
-      gancho: "Si no tuvo pecado, ¿por qué llama a Dios «mi Salvador»?",
-      incluye: ["La Medalla Milagrosa", "El pozo de las dos salvaciones", "Eva y María"],
-      arte: "medalla",
-    },
-    {
-      estado: "pronto",
-      dogma: "Asunción",
-      proclamado: "Pío XII, 1950",
-      titulo: "María, asunta al cielo",
-      fiesta: "15 de agosto",
-      gancho: "¿María murió? ¿Dónde está hoy su cuerpo?",
-      emoji: "☁️",
-    },
-  ],
+/** Formaciones con contenido interactivo en la web (carpeta propia + página en /formacion/<slug>) */
+export const PROGRAMADAS: Record<string, { arte: ArteId }> = {
+  "maria-madre-de-dios": { arte: "icono" },
+  "virginidad-perpetua": { arte: "manto" },
+  "inmaculada-concepcion": { arte: "medalla" },
 };
 
-export const disponibles = (s: Serie) => s.formaciones.filter((f): f is FormacionDisponible => f.estado === "disponible");
+export const EJES = [
+  { id: "humano", nombre: "Eje humano", emoji: "🌱" },
+  { id: "cristocentrico", nombre: "Eje cristocéntrico", emoji: "✝️" },
+  { id: "mariano", nombre: "Eje mariano", emoji: "💙" },
+  { id: "vicenciano", nombre: "Eje vicenciano", emoji: "🤝" },
+  { id: "eclesial", nombre: "Eje eclesial", emoji: "⛪" },
+] as const;
+export type EjeId = (typeof EJES)[number]["id"];
 
 export const PUNTOS_POR_FORMACION = 20;
 
-export const RUTA_HREF = "/formacion/interactivas";
+export type EstadoEstacion = "borrador" | "pronto" | "publicada";
 
-/** Dónde está una formación dentro de la Ruta mariana: número de estación y sus vecinas */
-export function posicion(slug: string) {
-  const lista = RUTA_MARIANA.formaciones;
-  const i = lista.findIndex((f) => f.estado === "disponible" && f.slug === slug);
-  if (i < 0) return null;
-  return {
-    numero: i + 1,
-    total: lista.length,
-    actual: lista[i] as FormacionDisponible,
-    anterior: i > 0 ? lista[i - 1] : null,
-    siguiente: i < lista.length - 1 ? lista[i + 1] : null,
-  };
+export interface Estacion {
+  slug: string;
+  title: string;
+  keyword: string | null;
+  /** Etiqueta de la estación (p. ej. el nombre del dogma) */
+  label: string | null;
+  /** Nota breve (p. ej. cuándo se proclamó) */
+  note: string | null;
+  feast: string | null;
+  hook: string | null;
+  includes: string[];
+  emoji: string | null;
+  status: EstadoEstacion;
+  points: number | null;
+}
+
+export interface Ruta {
+  id: string;
+  slug: string;
+  axis: EjeId;
+  name: string;
+  motto: string | null;
+  subtitle: string | null;
+  description: string | null;
+  /** Cómo se llama cada estación: «Estación», «Dogma», «Virtud»… */
+  stationWord: string;
+  lessons: Estacion[];
+}
+
+export interface Catalogo {
+  routes: Ruta[];
+}
+
+export const hrefFormacion = (slug: string) => `/formacion/${slug}`;
+export const hrefRuta = (slug: string) => `/formacion/interactivas/${slug}`;
+export const HUB_HREF = "/formacion/interactivas";
+
+/** Se puede vivir: publicada en el admin y con su contenido programado */
+export const abierta = (e: Pick<Estacion, "slug" | "status">) => e.status === "publicada" && e.slug in PROGRAMADAS;
+export const arteDe = (slug: string): ArteId | null => PROGRAMADAS[slug]?.arte ?? null;
+export const puntosDe = (e: Pick<Estacion, "points">) => e.points ?? PUNTOS_POR_FORMACION;
+export const ejeDe = (id: string) => EJES.find((e) => e.id === id) ?? EJES[0];
+
+/** Lo justo de una estación para mostrarla en la navegación de la ruta */
+export interface EstacionNav {
+  slug: string;
+  title: string;
+  label: string | null;
+  hook: string | null;
+  abierta: boolean;
+}
+
+export interface Posicion {
+  ruta: { slug: string; name: string; stationWord: string };
+  /** Las estaciones de la ruta, en orden */
+  estaciones: EstacionNav[];
+  numero: number;
+  total: number;
+  anterior: EstacionNav | null;
+  siguiente: EstacionNav | null;
+}
+
+/** Dónde está una formación dentro de su ruta (null si no está en ninguna ruta publicada) */
+export function posicion(cat: Catalogo, slug: string): Posicion | null {
+  for (const r of cat.routes) {
+    const i = r.lessons.findIndex((l) => l.slug === slug);
+    if (i < 0) continue;
+    const estaciones: EstacionNav[] = r.lessons.map((l) => ({ slug: l.slug, title: l.title, label: l.label, hook: l.hook, abierta: abierta(l) }));
+    return {
+      ruta: { slug: r.slug, name: r.name, stationWord: r.stationWord },
+      estaciones,
+      numero: i + 1,
+      total: estaciones.length,
+      anterior: i > 0 ? estaciones[i - 1] : null,
+      siguiente: i < estaciones.length - 1 ? estaciones[i + 1] : null,
+    };
+  }
+  return null;
 }

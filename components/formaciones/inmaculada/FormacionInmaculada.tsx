@@ -1,15 +1,17 @@
 "use client";
 
 import Portada from "@/components/formaciones/shared/Portada";
+import type { Posicion } from "@/components/formaciones/catalogo";
 import Inmaculada from "./Inmaculada";
 import { MedallaArte } from "./Medalla";
 import { P1, P2, P3, PROFUNDIZAR, SLUG, TITULO } from "./contenido";
 
 // Portada de la formación «María, Inmaculada Concepción»
-export default function FormacionInmaculada() {
+export default function FormacionInmaculada({ posicion }: { posicion: Posicion | null }) {
   return (
     <Portada
       slug={SLUG}
+      posicion={posicion}
       fecha="8 de diciembre · Solemnidad de la Inmaculada Concepción"
       titulo={TITULO}
       subtitulo="Kejaritoméne · llena de gracia"

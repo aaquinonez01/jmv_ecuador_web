@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import LoadingSpinner from "@/components/admin/ui/LoadingSpinner";
-import PageHeader, { PageBody } from "@/components/admin/layout/PageHeader";
 import { getLessonStatsAPI, listLessonsAPI, type LessonStats } from "@/lib/formaciones/api";
 
 const fmt = (iso: string) =>
@@ -38,12 +37,6 @@ export default function LessonsStats() {
 
   return (
     <>
-      <PageHeader
-        title="Formaciones interactivas"
-        description="Las formaciones de la web que se viven tocando, jugando y rezando. Aquí ves quiénes las completaron."
-        breadcrumbs={[{ label: "Formaciones interactivas" }]}
-      />
-      <PageBody>
         {error && <p className="rounded-xl bg-red-50 p-4 text-red-700">{error}</p>}
         <div className="flex flex-wrap gap-2">
           {lessons.map((l) => (
@@ -124,7 +117,6 @@ export default function LessonsStats() {
             </section>
           </div>
         )}
-      </PageBody>
     </>
   );
 }

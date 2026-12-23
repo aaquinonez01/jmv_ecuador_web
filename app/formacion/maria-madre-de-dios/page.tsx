@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import FormacionTheotokos from "@/components/formaciones/theotokos/FormacionTheotokos";
+import { posicion } from "@/components/formaciones/catalogo";
+import { fetchCatalogo } from "@/lib/formaciones/catalogo.server";
 
 export const metadata: Metadata = {
   title: "María, Madre de Dios · Formación interactiva",
@@ -9,6 +11,10 @@ export const metadata: Metadata = {
   openGraph: { title: "María, Madre de Dios · JMV Ecuador", url: "/formacion/maria-madre-de-dios", type: "website" },
 };
 
-export default function MariaMadreDeDiosPage() {
-  return <FormacionTheotokos />;
+// La ruta y su orden vienen del catálogo administrable (ISR + tag)
+export const revalidate = 600;
+
+export default async function MariaMadreDeDiosPage() {
+  const catalogo = await fetchCatalogo();
+  return <FormacionTheotokos posicion={posicion(catalogo, "maria-madre-de-dios")} />;
 }

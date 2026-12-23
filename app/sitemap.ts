@@ -3,6 +3,8 @@ import { fetchCalendarDates } from "@/lib/api/calendar.server";
 import { calendarHref } from "@/lib/calendario";
 import { fetchLibraryCollections, fetchLibraryDocuments } from "@/lib/api/library.server";
 import { collectionHref, libraryHref } from "@/lib/biblioteca";
+import { hrefRuta } from "@/components/formaciones/catalogo";
+import { fetchCatalogo } from "@/lib/formaciones/catalogo.server";
 
 const BASE = "https://jmvecuador.org";
 
@@ -38,11 +40,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = routes.map((path) => ({ url: `${BASE}${path}` }));
 
   // Si el backend falla, el sitemap sale igual con las páginas fijas
-  const [dates, documents, collections] = await Promise.all([
+  const [dates, documents, collections, catalogo] = await Promise.all([
     fetchCalendarDates().catch(() => []),
     fetchLibraryDocuments().catch(() => []),
     fetchLibraryCollections().catch(() => []),
+    fetchCatalogo().catch(() => ({ routes: [] })),
   ]);
+  for (const r of catalogo.routes) pages.push({ url: `${BASE}${hrefRuta(r.slug)}` });
   for (const item of dates) {
     pages.push({
       url: `${BASE}${calendarHref(item.slug)}`,

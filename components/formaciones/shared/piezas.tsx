@@ -741,7 +741,7 @@ export function Cierre({
           )}
 
           <div className="mt-5">
-            <SiguienteEstacion slug={slug} compacto />
+            <SiguienteEstacion compacto />
           </div>
 
           <Profundizar slug={slug} recursos={recursos} className="mt-5" />

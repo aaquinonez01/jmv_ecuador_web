@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
-import RutaMariana from "@/components/formaciones/RutaMariana";
+import RutasHub from "@/components/formaciones/RutasHub";
+import { fetchCatalogo } from "@/lib/formaciones/catalogo.server";
 
 export const metadata: Metadata = {
-  title: "Ruta mariana · Formaciones interactivas",
+  title: "Formaciones interactivas",
   description:
-    "Conoce a tu Madre: los cuatro dogmas marianos en formaciones interactivas de JMV Ecuador, con juegos, pausas de oración y puntos. Para vivirlas en el celular o con tu comunidad.",
+    "Rutas formativas interactivas de JMV Ecuador, organizadas por los cinco ejes: humano, cristocéntrico, mariano, vicenciano y eclesial. Con juegos, pausas de oración y puntos, para vivir en el celular o con tu comunidad.",
   alternates: { canonical: "/formacion/interactivas" },
-  openGraph: { title: "Ruta mariana · JMV Ecuador", url: "/formacion/interactivas", type: "website" },
+  openGraph: { title: "Formaciones interactivas · JMV Ecuador", url: "/formacion/interactivas", type: "website" },
 };
 
-export default function InteractivasPage() {
-  return <RutaMariana />;
+// Las rutas se administran en /admin (ISR + tag del catálogo)
+export const revalidate = 600;
+
+export default async function InteractivasPage() {
+  return <RutasHub catalogo={await fetchCatalogo()} />;
 }

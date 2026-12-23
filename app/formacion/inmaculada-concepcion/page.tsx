@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import FormacionInmaculada from "@/components/formaciones/inmaculada/FormacionInmaculada";
+import { posicion } from "@/components/formaciones/catalogo";
+import { fetchCatalogo } from "@/lib/formaciones/catalogo.server";
 
 export const metadata: Metadata = {
   title: "María, Inmaculada Concepción · Formación interactiva",
@@ -9,6 +11,10 @@ export const metadata: Metadata = {
   openGraph: { title: "María, Inmaculada Concepción · JMV Ecuador", url: "/formacion/inmaculada-concepcion", type: "website" },
 };
 
-export default function InmaculadaConcepcionPage() {
-  return <FormacionInmaculada />;
+// La ruta y su orden vienen del catálogo administrable (ISR + tag)
+export const revalidate = 600;
+
+export default async function InmaculadaConcepcionPage() {
+  const catalogo = await fetchCatalogo();
+  return <FormacionInmaculada posicion={posicion(catalogo, "inmaculada-concepcion")} />;
 }
