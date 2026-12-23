@@ -16,7 +16,7 @@ const raiz = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace
 // Las formaciones programadas, leídas del registro del catálogo
 const catalogo = fs.readFileSync(path.join(raiz, "components/formaciones/catalogo.ts"), "utf8");
 const registro = catalogo.slice(catalogo.indexOf("PROGRAMADAS"), catalogo.indexOf("};", catalogo.indexOf("PROGRAMADAS")));
-const slugs = pedidos.length ? pedidos : [...registro.matchAll(/"([a-z0-9-]+)":/g)].map((m) => m[1]);
+const slugs = pedidos.length ? pedidos : [...registro.matchAll(/^\s*"?([a-z0-9-]+)"?:\s*\{/gm)].map((m) => m[1]);
 
 const chromePath =
   process.env.CHROME ||

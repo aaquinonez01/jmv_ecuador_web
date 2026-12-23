@@ -4,13 +4,14 @@
 // (fijos, los mismos de itinerarios y biblioteca) y el registro de las formaciones que
 // ya tienen su contenido programado en la web: el slug las une con el catálogo.
 
-export type ArteId = "icono" | "medalla" | "manto";
+export type ArteId = "icono" | "medalla" | "manto" | "asunta";
 
 /** Formaciones con contenido interactivo en la web (carpeta propia + página en /formacion/<slug>) */
 export const PROGRAMADAS: Record<string, { arte: ArteId }> = {
   "maria-madre-de-dios": { arte: "icono" },
   "virginidad-perpetua": { arte: "manto" },
   "inmaculada-concepcion": { arte: "medalla" },
+  asuncion: { arte: "asunta" },
 };
 
 export const EJES = [
