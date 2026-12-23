@@ -103,7 +103,7 @@ export default function RutaMariana() {
             </div>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <FiestaButton className="text-lg" onClick={() => router.push(siguiente.href)}>
-                {hechas === 0 ? "Empezar la ruta" : hechas < ruta.length ? "Seguir la ruta" : "Volver a recorrerla"} <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                {!logged || hechas === 0 ? "Empezar la ruta" : hechas < ruta.length ? "Seguir la ruta" : "Volver a recorrerla"} <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </FiestaButton>
               <FiestaButton tone="glass" onClick={() => document.getElementById("estaciones")?.scrollIntoView({ behavior: "smooth" })}>
                 Ver los cuatro dogmas
@@ -133,52 +133,57 @@ export default function RutaMariana() {
         </div>
       </section>
 
-      {/* Avance */}
+      {/* Avance: solo con sesión se sabe qué completó cada uno */}
       <section className="mx-auto -mt-8 max-w-5xl px-4">
-        <div className="relative flex flex-col items-center gap-5 rounded-3xl bg-white p-6 text-[#0f2547] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] sm:flex-row">
-          <div className="relative grid h-24 w-24 shrink-0 place-items-center">
-            <svg viewBox="0 0 80 80" className="absolute inset-0 -rotate-90">
-              <circle cx="40" cy="40" r={R} fill="none" stroke="#e5ecf7" strokeWidth="7" />
-              <motion.circle
-                cx="40"
-                cy="40"
-                r={R}
-                fill="none"
-                stroke="#2fa36b"
-                strokeWidth="7"
-                strokeLinecap="round"
-                strokeDasharray={C}
-                initial={{ strokeDashoffset: C }}
-                animate={{ strokeDashoffset: C * (1 - pct) }}
-                transition={{ duration: 1, ease: "easeOut" }}
-              />
-            </svg>
-            <span className="font-display text-2xl font-bold">
-              {hechas}/{ruta.length}
+        {logged ? (
+          <div className="relative flex flex-col items-center gap-5 rounded-3xl bg-white p-6 text-[#0f2547] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] sm:flex-row">
+            <div className="relative grid h-24 w-24 shrink-0 place-items-center">
+              <svg viewBox="0 0 80 80" className="absolute inset-0 -rotate-90">
+                <circle cx="40" cy="40" r={R} fill="none" stroke="#e5ecf7" strokeWidth="7" />
+                <motion.circle
+                  cx="40"
+                  cy="40"
+                  r={R}
+                  fill="none"
+                  stroke="#2fa36b"
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                  strokeDasharray={C}
+                  initial={{ strokeDashoffset: C }}
+                  animate={{ strokeDashoffset: C * (1 - pct) }}
+                  transition={{ duration: 1, ease: "easeOut" }}
+                />
+              </svg>
+              <span className="font-display text-2xl font-bold">
+                {hechas}/{ruta.length}
+              </span>
+            </div>
+            <div className="flex-1 text-center sm:text-left">
+              <p className="font-display text-xl font-bold">
+                {hechas === ruta.length ? "¡Completaste las estaciones abiertas! 🎉" : hechas === 0 ? "Tu ruta empieza hoy" : `¡Vas muy bien! Llevas ${hechas} de ${ruta.length}`}
+              </p>
+              <p className="mt-1 text-[#0f2547]/75">
+                {`Has sumado ${hechas * PUNTOS_POR_FORMACION} de ${ruta.length * PUNTOS_POR_FORMACION} puntos.${hechas < ruta.length ? ` Te espera: ${siguiente.titulo}.` : " Muy pronto se abren las siguientes. Mientras, úsalas con tu comunidad."}`}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="relative flex flex-col items-center gap-4 rounded-3xl bg-white p-6 text-center text-[#0f2547] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] sm:flex-row sm:text-left">
+            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[#ffd36e]/30 text-3xl" aria-hidden="true">
+              🏅
             </span>
-          </div>
-          <div className="flex-1 text-center sm:text-left">
-            <p className="font-display text-xl font-bold">
-              {!logged
-                ? "Guarda tu avance en la ruta"
-                : hechas === ruta.length
-                  ? "¡Completaste las estaciones abiertas! 🎉"
-                  : hechas === 0
-                    ? "Tu ruta empieza hoy"
-                    : `¡Vas muy bien! Llevas ${hechas} de ${ruta.length}`}
-            </p>
-            <p className="mt-1 text-[#0f2547]/75">
-              {!logged
-                ? "Inicia sesión o regístrate: cada estación que completes suma puntos para ti y tu comunidad."
-                : `Has sumado ${hechas * PUNTOS_POR_FORMACION} de ${ruta.length * PUNTOS_POR_FORMACION} puntos.${hechas < ruta.length ? ` Te espera: ${siguiente.titulo}.` : " Muy pronto se abren las siguientes. Mientras, úsalas con tu comunidad."}`}
-            </p>
-          </div>
-          {!logged && (
+            <div className="flex-1">
+              <p className="font-display text-xl font-bold">Vívelas libremente… y si quieres, suma puntos</p>
+              <p className="mt-1 text-[#0f2547]/75">
+                No necesitas cuenta para hacer las formaciones. Si inicias sesión, guardamos cuáles completaste, retomas donde te quedaste y sumas +{PUNTOS_POR_FORMACION} puntos
+                por cada una para ti y tu comunidad.
+              </p>
+            </div>
             <FiestaButton tone="blue" onClick={() => setAuth(true)}>
-              Entrar y guardar
+              Iniciar sesión
             </FiestaButton>
-          )}
-        </div>
+          </div>
+        )}
       </section>
 
       {/* Estaciones */}

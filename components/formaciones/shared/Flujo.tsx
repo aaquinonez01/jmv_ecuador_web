@@ -5,9 +5,10 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { FiestaButton } from "@/components/fiestas/ui";
+import { hasSession } from "@/lib/fiestas/api";
 
 // Pantalla completa de una formación interactiva: escenas en orden, cada una se habilita
-// cuando se completa. En modo personal se retoma donde se quedó. `group`: modo reunión.
+// cuando se completa. En modo personal y con sesión se retoma donde se quedó. `group`: modo reunión.
 
 export interface Paso<Id extends string> {
   id: Id;
@@ -49,8 +50,10 @@ export default function Flujo<Id extends string>({
   // Retoma donde se quedó (solo en el modo personal)
   useEffect(() => {
     if (!open) return;
-    if (group) {
+    // Retomar solo tiene sentido con sesión: sin ella siempre se empieza desde el principio
+    if (group || !hasSession()) {
       setStep(0);
+      setReady(new Set());
       return;
     }
     try {
@@ -65,7 +68,7 @@ export default function Flujo<Id extends string>({
   }, [open, group, KEY, pasos.length]);
 
   useEffect(() => {
-    if (!open || group) return;
+    if (!open || group || !hasSession()) return;
     try {
       localStorage.setItem(KEY, JSON.stringify({ step, ready: [...ready] }));
     } catch {

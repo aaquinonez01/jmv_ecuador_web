@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { CheckCircle2, ChevronRight, Clock, MonitorPlay, Smartphone, Sparkles } from "lucide-react";
 import { FiestaButton, FiestaStyles } from "@/components/fiestas/ui";
+import { hasSession } from "@/lib/fiestas/api";
 import { getLessonMine, type LessonMine } from "@/lib/formaciones/api";
 import Profundizar from "./Profundizar";
 import type { Recurso } from "./tipos";
@@ -46,7 +47,9 @@ export default function Portada({
 }) {
   const [mode, setMode] = useState<"solo" | "grupo" | null>(null);
   const [mine, setMine] = useState<LessonMine | null>(null);
+  const [logged, setLogged] = useState(false);
   const load = useCallback(() => {
+    setLogged(hasSession());
     getLessonMine(slug).then(setMine);
   }, [slug]);
   useEffect(load, [load]);
@@ -99,6 +102,11 @@ export default function Portada({
                 {mine.total ? ` · ${mine.score}/${mine.total} en «¿Fiel o herejía?»` : ""}
               </p>
             )}
+            {!logged && (
+              <p className="mt-4 text-sm text-white/70">
+                Puedes vivirla sin cuenta. Inicia sesión para guardar tu avance y sumar los puntos.
+              </p>
+            )}
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <FiestaButton onClick={() => setMode("solo")} className="text-lg">
                 <Smartphone className="h-5 w-5" aria-hidden="true" /> {mine?.done ? "Volver a vivirla" : "Empezar"}
@@ -136,8 +144,8 @@ export default function Portada({
               <Smartphone className="h-5 w-5" aria-hidden="true" /> Sola o solo, en tu celular
             </p>
             <p className="mt-2 leading-relaxed text-white/80">
-              A tu ritmo. Cada parte tiene algo que tocar y, entre tema y tema, una pausa de silencio para quedarte con lo importante. Si sales, retomas donde te
-              quedaste. Al terminar sumas tus puntos.
+              A tu ritmo. Cada parte tiene algo que tocar y, entre tema y tema, una pausa de silencio para quedarte con lo importante. Con tu sesión
+              iniciada, si sales retomas donde te quedaste y al terminar sumas tus puntos.
             </p>
           </div>
           <div className="rounded-3xl bg-white/[0.05] p-6 ring-1 ring-white/10">
