@@ -3,7 +3,7 @@
 // La Ruta mariana recorre los cuatro dogmas marianos en el orden en que la Iglesia los
 // proclamó. Para abrir una estación nueva: crear su formación y pasarla a `disponible`.
 
-export type ArteId = "icono" | "medalla";
+export type ArteId = "icono" | "medalla" | "manto";
 
 interface Base {
   /** Nombre del dogma */
@@ -66,13 +66,17 @@ export const RUTA_MARIANA: Serie = {
       arte: "icono",
     },
     {
-      estado: "pronto",
+      estado: "disponible",
       dogma: "Virginidad perpetua",
-      proclamado: "Fe de la Iglesia desde los primeros siglos",
+      proclamado: "Constantinopla II, 553 · Letrán, 649",
+      slug: "virginidad-perpetua",
+      href: "/formacion/virginidad-perpetua",
       titulo: "María, siempre Virgen",
+      clave: "Aeiparthenos",
       fiesta: "Todo el año",
       gancho: "¿Virgen antes, durante y después del parto? ¿Y los «hermanos» de Jesús?",
-      emoji: "🤍",
+      incluye: ["Las tres estrellas del manto", "Detectives de la Biblia", "Amar como José"],
+      arte: "manto",
     },
     {
       estado: "disponible",

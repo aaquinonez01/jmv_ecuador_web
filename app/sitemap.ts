@@ -25,6 +25,7 @@ const routes = [
   "/formacion/interactivas",
   "/formacion/maria-madre-de-dios",
   "/formacion/inmaculada-concepcion",
+  "/formacion/virginidad-perpetua",
   "/jmv-en-el-mundo",
   "/pilares",
   "/quienes-somos",
