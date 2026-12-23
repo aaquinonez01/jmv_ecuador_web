@@ -10,6 +10,7 @@ import {
   Citas,
   Conclusion,
   Conversen,
+  Ejemplo,
   Encuesta,
   Errores,
   JuegoTarjetas,
@@ -32,6 +33,7 @@ import {
   ORACION,
   P1,
   P2,
+  P2B,
   P3,
   PROFUNDIZAR,
   RAPIDAS,
@@ -53,6 +55,7 @@ type StepId =
   | "cuerpo"
   | "p2"
   | "linea"
+  | "p2b"
   | "rapidas"
   | "p3"
   | "silencio"
@@ -69,7 +72,8 @@ const STEPS: Paso<StepId>[] = [
   { id: "asc", next: "Un momento de silencio" },
   { id: "cuerpo", next: "Segunda pregunta" },
   { id: "p2", next: "Lo que la Iglesia siempre creyó" },
-  { id: "linea", next: "Preguntas que siempre salen" },
+  { id: "linea", next: "¿Y por qué recién en 1950?" },
+  { id: "p2b", next: "Preguntas que siempre salen" },
   { id: "rapidas", next: "Tercera pregunta" },
   { id: "p3", next: "Un momento con María" },
   { id: "silencio", next: "¿Qué llega al cielo?" },
@@ -158,6 +162,13 @@ export default function Asuncion({
             return <EscenaP2 group={group} onReady={r} />;
           case "linea":
             return <EscenaLinea group={group} onReady={r} />;
+          case "p2b":
+            return (
+              <Chat kicker="Una duda más" pregunta={P2B.pregunta} conversen={P2B.conversen} pasos={P2B.chat} group={group} onReady={r}>
+                <Conclusion titulo={P2B.conclusion.titulo}>{P2B.conclusion.texto}</Conclusion>
+                <Citas citas={[DEFINICION]} />
+              </Chat>
+            );
           case "rapidas":
             return <EscenaRapidas group={group} onReady={r} />;
           case "p3":
@@ -165,11 +176,9 @@ export default function Asuncion({
               <Chat kicker="Pregunta 3 de 3" pregunta={P3.pregunta} conversen={P3.conversen} pasos={P3.chat} group={group} onReady={r}>
                 <DosTiempos />
                 <Conclusion titulo={P3.clave.titulo}>{P3.clave.texto}</Conclusion>
-                <div className="mt-6 rounded-3xl bg-white/[0.07] p-5 ring-1 ring-white/10">
-                  <p className="font-display text-[1.2em] font-semibold">👂 {P3.escucha.titulo}</p>
-                  <p className="mt-2 leading-relaxed text-white/85">{P3.escucha.texto}</p>
-                </div>
-                <Citas citas={P3.citas.slice(0, 1)} />
+                <CadenaOracion />
+                <Ejemplo titulo="💡 Como en la tierra">{P3.escucha.ejemplo}</Ejemplo>
+                <Citas citas={P3.citas} />
                 <Errores items={P3.errores} titulo="⚠️ Cuidado con estas ideas · tócalas" />
               </Chat>
             );
@@ -270,7 +279,7 @@ function EscenaSenal({ group, onReady }: { group: boolean; onReady: () => void }
       <Kicker>Primero, mira</Kicker>
       <Titulo>Una gran señal en el cielo</Titulo>
       <Parrafo>
-        La mujer vestida de sol (Ap 12,1): la Iglesia ve en ella a María. Toca los cuatro detalles.
+        San Juan vio en el cielo a una mujer vestida de sol (Ap 12,1). La Iglesia ve en ella a María, llevada a la gloria. Toca los cuatro detalles del ícono para descubrir lo que dicen.
       </Parrafo>
       <div className={`mt-5 grid items-start gap-5 ${group ? "sm:grid-cols-[minmax(0,320px)_1fr]" : ""}`}>
         <Asunta
@@ -305,7 +314,7 @@ function EscenaSenal({ group, onReady }: { group: boolean; onReady: () => void }
                   Assumpta est Maria
                 </p>
                 <p className="text-[0.9em] text-white/85">
-                  «María fue llevada al cielo»: eso significa <b>Asunción</b>.
+                  «María fue llevada al cielo». Así canta la liturgia del 15 de agosto: <b>Asunción</b> viene de «asumir», ser tomada, llevada por Dios.
                 </p>
               </div>
               <Citas citas={[SENALES_CITA]} />
@@ -333,7 +342,7 @@ function EscenaP1({ group, onReady }: { group: boolean; onReady: () => void }) {
       {answered && (
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
           <p className="mt-7 font-display text-[1.3em] font-semibold">No es la primera vez en la Biblia ☁️</p>
-          <p className="text-[0.9em] text-white/70">Tócalos:</p>
+          <p className="text-[0.9em] text-white/70">La Escritura cuenta de otros que llegaron a Dios con su cuerpo. Tócalos:</p>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {P1.llevados.map((x) => {
               const on = active === x.id;
@@ -369,21 +378,8 @@ function EscenaP1({ group, onReady }: { group: boolean; onReady: () => void }) {
           </AnimatePresence>
           {all && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <div className="mt-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#1d4e8a] to-[#0d1f3d] p-5 ring-1 ring-white/15">
-                <div className="flex items-center gap-3">
-                  <motion.span
-                    className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(135deg,rgba(255,255,255,0.35),rgba(255,255,255,0.08))] text-2xl ring-1 ring-white/40"
-                    animate={{ scale: [1, 1.12, 1] }}
-                    transition={{ duration: 2.5, repeat: Infinity }}
-                    aria-hidden="true"
-                  >
-                    🌱
-                  </motion.span>
-                  <p className="font-display text-[1.2em] font-semibold">{P1.cuerpo.titulo}</p>
-                </div>
-                <p className="mt-3 leading-relaxed">{P1.cuerpo.texto}</p>
-              </div>
-              <Citas citas={P1.citas.slice(0, 1)} />
+              <Semilla />
+              <Citas citas={P1.citas} />
               <Errores items={P1.errores} titulo="⚠️ Cuidado con estas ideas · tócalas" />
             </motion.div>
           )}
@@ -617,12 +613,16 @@ function EscenaP2({ group, onReady }: { group: boolean; onReady: () => void }) {
           </p>
           {all && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <Conclusion titulo={P2.arca.titulo}>{P2.arca.texto}</Conclusion>
-              <div className="mt-5 rounded-3xl bg-white p-5 text-[#0f2547]">
-                <p className="text-[0.75em] font-bold uppercase tracking-wider text-[#1d4e8a]">📜 {P2.apocalipsis.cita}</p>
-                <p className="font-display text-[1.25em] font-semibold">{P2.apocalipsis.titulo}</p>
-                <p className="mt-1 leading-relaxed">{P2.apocalipsis.texto}</p>
-              </div>
+              <ArcaMaria />
+              <SenalCielo />
+              <p className="mt-3 flex gap-3 rounded-2xl bg-[#8a5a2b]/25 p-3 text-[0.88em] leading-relaxed ring-1 ring-[#c9912a]/40">
+                <span className="text-2xl" aria-hidden="true">
+                  🪵
+                </span>
+                <span>{P2.dato}</span>
+              </p>
+              <PistasFlip />
+              <Citas citas={P2.citas} />
               <Errores items={[P2.error]} titulo="⚠️ Cuidado con esta idea · tócala" />
             </motion.div>
           )}
@@ -642,7 +642,7 @@ function EscenaLinea({ group, onReady }: { group: boolean; onReady: () => void }
     <div>
       <Kicker>Padres, concilios y magisterio</Kicker>
       <Titulo>Lo que la Iglesia siempre creyó</Titulo>
-      <Parrafo>¿Un invento de 1950? Recorre la historia:</Parrafo>
+      <Parrafo>La Asunción no apareció de repente en 1950. Recorre la historia y mira cómo la fe del pueblo de Dios fue creciendo:</Parrafo>
       <ol className="relative mt-5 space-y-3 border-l-2 border-[#ffd36e]/40 pl-5">
         {LINEA.slice(0, n).map((m) => (
           <motion.li key={m.titulo} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} className="relative rounded-2xl bg-white/[0.07] p-4">
@@ -665,8 +665,7 @@ function EscenaLinea({ group, onReady }: { group: boolean; onReady: () => void }
         </button>
       ) : (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-          <Conclusion titulo="Un dogma no inventa: declara.">1400 años celebrándola antes de 1950. Pío XII puso por escrito lo que la Iglesia ya creía.</Conclusion>
-          <Citas citas={[DEFINICION]} />
+          <Conclusion titulo="Unos 1400 años celebrándola…">…antes de que se proclamara como dogma. Pío XII no inventó una novedad: puso en palabras solemnes lo que toda la Iglesia ya creía y rezaba.</Conclusion>
           {group && <Conversen group>¿Qué les llama más la atención de esta historia? ¿Sabían que la fiesta del 15 de agosto es tan antigua?</Conversen>}
         </motion.div>
       )}
@@ -686,7 +685,7 @@ function EscenaRapidas({ group, onReady }: { group: boolean; onReady: () => void
       <Kicker>Seguro te las han hecho</Kicker>
       <Titulo>Preguntas que siempre salen</Titulo>
       <Parrafo>
-        Ábrelas todas.{group ? " Antes de abrir cada una, pregunten: «¿y ustedes qué responderían?»." : ""}
+        Ábrelas todas: así tendrás la respuesta cuando alguien te pregunte.{group ? " Antes de abrir cada una, pregunten: «¿y ustedes qué responderían?»." : ""}
       </Parrafo>
       <div className="mt-5 space-y-2">
         {RAPIDAS.map((p) => {
@@ -712,9 +711,10 @@ function EscenaRapidas({ group, onReady }: { group: boolean; onReady: () => void
               </button>
               <AnimatePresence initial={false}>
                 {on && (
-                  <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="px-4 pb-4 leading-relaxed text-white/90">
-                    {p.respuesta}
-                  </motion.p>
+                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden px-4 pb-4">
+                    <p className="inline-block rounded-2xl rounded-tl-md bg-[#ffd36e] px-4 py-2 font-display text-[1.15em] font-bold leading-snug text-[#3b2600]">{p.corto}</p>
+                    <p className="mt-2 rounded-2xl rounded-tl-md bg-white px-4 py-3 text-[0.95em] leading-relaxed text-[#0f2547]">{p.respuesta}</p>
+                  </motion.div>
                 )}
               </AnimatePresence>
             </div>
@@ -728,32 +728,269 @@ function EscenaRapidas({ group, onReady }: { group: boolean; onReady: () => void
   );
 }
 
-/** Hoy, al final… y María: los dos tiempos de la salvación */
+/** «¿Cómo es un cuerpo en el cielo?»: la semilla que crece al tocarla (1 Co 15,42-44) */
+function Semilla() {
+  const [n, setN] = useState(0);
+  const etapas = P1.cuerpo.etapas;
+  const planta = ["🌰", "🌱", "🌿", "🌳"][n];
+  const lleno = n >= etapas.length;
+  return (
+    <div className="mt-6 overflow-hidden rounded-3xl bg-gradient-to-b from-[#1d4e8a] to-[#2b5d2f] p-5 ring-1 ring-white/15">
+      <p className="font-display text-[1.25em] font-semibold">{P1.cuerpo.titulo}</p>
+      <p className="mt-1 leading-relaxed text-white/85">{P1.cuerpo.texto}</p>
+      <div className="mt-4 grid grid-cols-[auto_1fr] items-center gap-4">
+        <motion.button
+          type="button"
+          onClick={() => setN((x) => Math.min(x + 1, etapas.length))}
+          disabled={lleno}
+          whileTap={{ scale: 0.9 }}
+          aria-label="Haz crecer la semilla"
+          className="relative grid h-24 w-24 place-items-center rounded-full bg-[#3b2600]/40 ring-2 ring-[#ffd36e]/60"
+        >
+          {!lleno && <span className="absolute inset-3 animate-ping rounded-full bg-[#ffd36e]/30" />}
+          <AnimatePresence mode="wait">
+            <motion.span key={planta} initial={{ scale: 0.3, y: 10 }} animate={{ scale: 1, y: 0 }} className="text-5xl" aria-hidden="true">
+              {planta}
+            </motion.span>
+          </AnimatePresence>
+        </motion.button>
+        <div className="space-y-2">
+          {etapas.map((e, i) => (
+            <div key={e.siembra} className={`rounded-2xl px-3 py-2 text-[0.9em] leading-snug transition ${i < n ? "bg-white/15" : "bg-black/15 text-white/40"}`}>
+              <span className="block text-white/70">Se siembra {e.siembra}…</span>
+              {i < n ? (
+                <motion.b initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} className="block text-[#ffd36e]">
+                  {e.emoji} …resucita {e.resucita}
+                </motion.b>
+              ) : (
+                <span className="block">…?</span>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="mt-3 text-center text-[0.85em] text-white/70">{lleno ? "🌳 ¡Así será tu cuerpo… y así ya es el de María!" : "👆 Toca la semilla para verla crecer"}</p>
+      {lleno && (
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-3 rounded-2xl bg-black/20 p-3 text-[0.85em] leading-relaxed text-white/80">
+          ⚠️ {P1.cuerpo.limite}
+        </motion.p>
+      )}
+    </div>
+  );
+}
+
+/** Lo que guardaba el arca y lo que llevó María: se descubre fila por fila */
+function ArcaMaria() {
+  const [vistas, setVistas] = useState<Set<number>>(new Set());
+  const pares = P2.arca.pares;
+  const todas = vistas.size === pares.length;
+  return (
+    <div className="mt-6">
+      <p className="font-display text-[1.3em] font-semibold">¿Qué llevaba el arca? ¿Y qué llevó María?</p>
+      <p className="text-[0.9em] text-white/70">Toca cada tesoro del arca (Heb 9,4):</p>
+      <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-stretch gap-2">
+        <p className="text-center text-[0.75em] font-bold uppercase tracking-wider text-[#ffd36e]">📦 El arca</p>
+        <span />
+        <p className="text-center text-[0.75em] font-bold uppercase tracking-wider text-[#8fb6e6]">💙 María</p>
+        {pares.map((p, i) => {
+          const on = vistas.has(i);
+          return (
+            <div key={p.arca} className="contents">
+              <button
+                type="button"
+                onClick={() => setVistas((s) => new Set(s).add(i))}
+                className={`rounded-2xl p-3 text-center text-[0.88em] leading-snug transition ${on ? "bg-[#c9912a]/30 ring-1 ring-[#c9912a]" : "bg-white/[0.08] ring-1 ring-[#ffd36e]/50 hover:bg-white/[0.14]"}`}
+              >
+                <span className="block text-3xl" aria-hidden="true">
+                  {p.arcaEmoji}
+                </span>
+                {p.arca}
+              </button>
+              <span className="grid place-items-center text-xl text-white/60" aria-hidden="true">
+                →
+              </span>
+              <div className="grid place-items-center rounded-2xl bg-white/[0.04] p-3 text-center text-[0.88em] leading-snug ring-1 ring-white/10">
+                {on ? (
+                  <motion.div initial={{ opacity: 0, rotateY: 90 }} animate={{ opacity: 1, rotateY: 0 }}>
+                    <span className="block text-3xl" aria-hidden="true">
+                      {p.mariaEmoji}
+                    </span>
+                    {p.maria}
+                  </motion.div>
+                ) : (
+                  <span className="text-3xl text-white/30">?</span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {todas && (
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+          <Conclusion titulo={P2.arca.titulo}>{P2.arca.texto}</Conclusion>
+        </motion.div>
+      )}
+    </div>
+  );
+}
+
+/** Ap 11,19 → Ap 12,1: primero el arca en el cielo, después la mujer */
+function SenalCielo() {
+  return (
+    <div className="mt-6 rounded-3xl bg-gradient-to-b from-[#0f2547] to-[#1d4e8a] p-5 ring-1 ring-white/15">
+      <p className="text-[0.75em] font-bold uppercase tracking-wider text-[#ffd36e]">📜 {P2.apocalipsis.cita}</p>
+      <p className="font-display text-[1.25em] font-semibold">{P2.apocalipsis.titulo}</p>
+      <div className="mt-4 space-y-2">
+        {[
+          { emoji: "📦", cita: "Ap 11,19", texto: "Se abre el templo de Dios en el cielo… y aparece el arca de la alianza" },
+          { emoji: "☀️", cita: "Ap 12,1", texto: "Una gran señal en el cielo: una mujer vestida del sol" },
+          { emoji: "👶", cita: "Ap 12,5", texto: "Da a luz a un Hijo que regirá las naciones: ¡es Jesús!" },
+        ].map((x, i) => (
+          <div key={x.cita}>
+            {i > 0 && (
+              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.6 }} className="text-center text-white/50" aria-hidden="true">
+                ↓
+              </motion.p>
+            )}
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 + i * 0.6 }}
+              className="flex items-center gap-3 rounded-2xl bg-white/10 p-3"
+            >
+              <span className="text-3xl" aria-hidden="true">
+                {x.emoji}
+              </span>
+              <span className="flex-1 text-[0.92em] leading-snug">{x.texto}</span>
+              <span className="shrink-0 rounded-full bg-[#ffd36e]/20 px-2 py-0.5 text-[0.72em] font-bold text-[#ffd36e]">{x.cita}</span>
+            </motion.div>
+          </div>
+        ))}
+      </div>
+      <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2 }} className="mt-4 rounded-2xl bg-[#ffd36e] p-3 text-center font-display text-[1.1em] font-semibold text-[#3b2600]">
+        La mujer que da a luz a Jesús… ¡está en el cielo! 👑
+      </motion.p>
+    </div>
+  );
+}
+
+/** Otras pistas bíblicas: fichas para tocar */
+function PistasFlip() {
+  const [active, setActive] = useState<string | null>(null);
+  const [vistas, setVistas] = useState<Set<string>>(new Set());
+  const p = P2.pistas.find((x) => x.cita === active);
+  return (
+    <div className="mt-6">
+      <p className="font-semibold">Y otras pistas que la Iglesia lee juntas 🔎</p>
+      <div className="mt-2 grid grid-cols-3 gap-2">
+        {P2.pistas.map((x, i) => (
+          <motion.button
+            key={x.cita}
+            type="button"
+            whileTap={{ scale: 0.94 }}
+            onClick={() => {
+              setActive(x.cita);
+              setVistas((s) => new Set(s).add(x.cita));
+            }}
+            aria-pressed={active === x.cita}
+            className={`rounded-2xl p-3 text-center transition ${active === x.cita ? "bg-[#ffd36e] text-[#3b2600]" : vistas.has(x.cita) ? "bg-[#2fa36b]/25 ring-1 ring-[#2fa36b]" : "bg-white/[0.08] hover:bg-white/[0.14]"}`}
+          >
+            <span className="block text-3xl" aria-hidden="true">
+              {["🐍", "🙏", "📦"][i]}
+            </span>
+            <span className="font-bold">{x.cita}</span>
+          </motion.button>
+        ))}
+      </div>
+      <AnimatePresence mode="wait">
+        {p && (
+          <motion.p key={p.cita} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-2 rounded-2xl bg-white p-4 leading-relaxed text-[#0f2547]">
+            {p.texto}
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/** Hoy, al final… y María: los dos tiempos, en una línea para tocar */
 function DosTiempos() {
+  const [sel, setSel] = useState<string>("hoy");
+  const t = P3.tiempos.find((x) => x.id === sel)!;
+  const hoy = P3.tiempos[0];
+  const fin = P3.tiempos[1];
+  const maria = P3.tiempos[2];
+  const boton = (x: typeof hoy, extra = "") => (
+    <button
+      type="button"
+      onClick={() => setSel(x.id)}
+      aria-pressed={sel === x.id}
+      className={`flex flex-col items-center gap-1 rounded-2xl px-2 py-2 transition ${sel === x.id ? "bg-white text-[#0f2547]" : "bg-white/10 hover:bg-white/20"} ${extra}`}
+    >
+      <span className="text-3xl" aria-hidden="true">
+        {x.emoji}
+      </span>
+      <span className="text-[0.75em] font-bold leading-tight">{x.titulo}</span>
+    </button>
+  );
   return (
     <div className="mt-7">
       <p className="font-display text-[1.3em] font-semibold">Dos tiempos ⏳</p>
-      <p className="text-[0.9em] text-white/70">La clave para entender cómo María ya está en el cielo:</p>
-      <div className="mt-3 space-y-2">
-        {P3.tiempos.map((t, i) => (
-          <motion.div
-            key={t.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 + i * 0.5 }}
-            className={`flex gap-3 rounded-2xl p-4 ${t.id === "maria" ? "bg-gradient-to-br from-[#3f78c4] to-[#1d4e8a] ring-2 ring-[#ffd36e]" : "bg-white/[0.07]"}`}
-          >
-            <span className="text-3xl" aria-hidden="true">
-              {t.emoji}
+      <p className="text-[0.9em] text-white/70">La clave para entender cómo María ya está en el cielo. Toca cada uno:</p>
+      <div className="relative mt-4 rounded-3xl bg-white/[0.06] p-4 ring-1 ring-white/10">
+        {/* María, por encima de los dos tiempos */}
+        <div className="mx-auto w-1/2">{boton(maria, "w-full ring-2 ring-[#ffd36e]")}</div>
+        <div className="mx-[22%] mt-1 h-4 rounded-t-2xl border-x-2 border-t-2 border-dashed border-[#ffd36e]/60" aria-hidden="true" />
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          {boton(hoy)}
+          <span className="h-1 w-10 rounded-full bg-gradient-to-r from-white/30 to-white/70 sm:w-24" aria-hidden="true" />
+          {boton(fin)}
+        </div>
+        <p className="mt-2 text-center text-[0.72em] uppercase tracking-wider text-white/50">la historia avanza →</p>
+      </div>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={t.id}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={`mt-3 rounded-3xl p-5 ${t.id === "maria" ? "bg-gradient-to-br from-[#3f78c4] to-[#1d4e8a] ring-2 ring-[#ffd36e]" : "bg-white text-[#0f2547]"}`}
+        >
+          <p className="font-display text-[1.2em] font-semibold">
+            {t.emoji} {t.titulo}
+          </p>
+          <p className="mt-1 leading-relaxed">{t.texto}</p>
+          <p className={`mt-2 text-[0.8em] font-bold ${t.id === "maria" ? "text-[#ffd36e]" : "text-[#1d4e8a]"}`}>{t.cita}</p>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/** ¿Cómo nos escucha? La oración que sube: tú → María → Jesús */
+function CadenaOracion() {
+  const c = P3.escucha.cadena;
+  return (
+    <div className="mt-6 rounded-3xl bg-white/[0.07] p-5 ring-1 ring-white/10">
+      <p className="font-display text-[1.2em] font-semibold">👂 {P3.escucha.titulo}</p>
+      <div className="relative mt-4 grid grid-cols-3 gap-2">
+        <div className="absolute inset-x-[16%] top-8 h-0.5 bg-white/20" aria-hidden="true" />
+        <motion.span
+          className="absolute top-[1.65rem] h-3 w-3 rounded-full bg-[#ffd36e] shadow-[0_0_12px_#ffd36e]"
+          animate={{ left: ["16%", "50%", "84%"] }}
+          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+          aria-hidden="true"
+        />
+        {c.map((x) => (
+          <div key={x.titulo} className="relative flex flex-col items-center text-center">
+            <span className="grid h-16 w-16 place-items-center rounded-full bg-[#1d4e8a] text-3xl ring-2 ring-white/30" aria-hidden="true">
+              {x.emoji}
             </span>
-            <div>
-              <p className="font-display text-[1.15em] font-semibold">{t.titulo}</p>
-              <p className="mt-1 leading-relaxed text-white/90">{t.texto}</p>
-              <p className="mt-1 text-[0.8em] font-semibold text-[#ffd36e]">{t.cita}</p>
-            </div>
-          </motion.div>
+            <span className="mt-1 font-bold">{x.titulo}</span>
+            <span className="text-[0.78em] leading-tight text-white/70">{x.texto}</span>
+          </div>
         ))}
       </div>
+      <p className="mt-4 leading-relaxed text-white/85">{P3.escucha.texto}</p>
     </div>
   );
 }
@@ -854,7 +1091,7 @@ function EscenaCompromiso({ group, elegido, onPick }: { group: boolean; elegido:
       <Kicker>Ahora te toca a ti</Kicker>
       <Titulo>Mi compromiso</Titulo>
       <Parrafo>
-        Elige un paso para esta semana.{group ? " Cada uno lo elige en silencio, en su corazón." : ""}
+        María llegó a la meta y nos espera. Elige un paso concreto para esta semana que te acerque al cielo.{group ? " Cada uno lo elige en silencio, en su corazón." : ""}
       </Parrafo>
       <div className="mt-5 grid gap-2" role="radiogroup" aria-label="Elige tu compromiso">
         {COMPROMISOS.map((c) => {

@@ -15,9 +15,9 @@ export default function FormacionAsuncion({ posicion }: { posicion: Posicion | n
       fecha="15 de agosto · Solemnidad de la Asunción de la Virgen María"
       titulo={TITULO}
       subtitulo="Llevada en cuerpo y alma a la gloria del cielo"
-      intro="¿En serio subió en cuerpo y alma? ¿Cómo nos escucha si esperamos a Jesús? Descúbrelo jugando."
+      intro="¿En serio María subió al cielo en cuerpo y alma? ¿Dónde lo dice la Biblia? ¿Cómo nos escucha si esperamos a Jesús? Descúbrelo con la mujer vestida de sol y el Arca de la Alianza."
       arte={<AsuntaArte glow />}
-      resumen="3 preguntas, 6 juegos, 3 pausas"
+      resumen="3 preguntas, 7 juegos, 3 pausas"
       preguntas={[P1.pregunta, P2.pregunta, P3.pregunta]}
       recursos={PROFUNDIZAR}
       flujo={(p) => <Asuncion {...p} />}
