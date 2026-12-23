@@ -1,55 +1,63 @@
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import ArteFormacion from "@/components/formaciones/ArteFormacion";
+import { RUTA_MARIANA, disponibles } from "@/components/formaciones/catalogo";
 
-// Acceso a las formaciones interactivas desde /formacion
-const FORMACIONES = [
-  {
-    href: "/formacion/inmaculada-concepcion",
-    titulo: "María, Inmaculada Concepción",
-    texto: "Si no tuvo pecado, ¿por qué llama a Dios «mi Salvador»? Con la Medalla Milagrosa.",
-    nuevo: true,
-  },
-  {
-    href: "/formacion/maria-madre-de-dios",
-    titulo: "María, Madre de Dios",
-    texto: "¿Cómo puede ser Madre de Dios si Dios es eterno? Tócalo, juégalo y récalo.",
-    nuevo: false,
-  },
-];
-
+// Acceso a la Ruta mariana (formaciones interactivas) desde /formacion
 export default function InteractivasCta() {
+  const abiertas = disponibles(RUTA_MARIANA);
   return (
     <section className="px-4 pt-12 sm:pt-16">
-      <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] bg-[radial-gradient(120%_120%_at_85%_0%,#1d4e8a_0%,#0f2547_55%,#070d1d_100%)] p-6 text-white shadow-xl sm:p-8">
+      <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] bg-[radial-gradient(120%_120%_at_85%_0%,#1d4e8a_0%,#0f2547_55%,#070d1d_100%)] text-white shadow-xl">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-[0.12]"
           style={{ backgroundImage: "radial-gradient(rgba(255,255,255,0.9) 1px, transparent 1.4px)", backgroundSize: "22px 22px" }}
         />
-        <div className="relative flex items-center gap-4">
-          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#ffd36e] text-[#3b2600]">
-            <Sparkles className="h-7 w-7" aria-hidden="true" />
-          </span>
+        <div className="relative grid items-center gap-6 p-6 sm:p-10 md:grid-cols-[1fr_300px]">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#ffd36e]">Formaciones interactivas</p>
-            <p className="mt-1 font-display text-2xl font-semibold sm:text-3xl">Vívelas en tu celular o con tu comunidad</p>
-          </div>
-        </div>
-        <div className="relative mt-6 grid gap-3 md:grid-cols-2">
-          {FORMACIONES.map((f) => (
+            <p className="inline-flex items-center gap-2 rounded-full bg-[#ffd36e] px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[#3b2600]">
+              ✨ Formaciones interactivas · {RUTA_MARIANA.nombre}
+            </p>
+            <h2 className="mt-4 font-display text-4xl font-semibold leading-[1.05] sm:text-5xl">{RUTA_MARIANA.lema}</h2>
+            <p className="mt-1 font-display text-xl italic text-[#ffd36e]">{RUTA_MARIANA.subtitulo}</p>
+            <p className="mt-4 max-w-xl leading-relaxed text-white/85">
+              ¿Sabrías explicar por qué María es Madre de Dios, o por qué es inmaculada si dice «mi Salvador»? Descúbrelo tocando, jugando y rezando: en tu celular o
+              con tu comunidad. Cada estación suma puntos.
+            </p>
+            <ol className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {RUTA_MARIANA.formaciones.map((f, i) => (
+                <li
+                  key={f.dogma}
+                  className={`rounded-2xl p-3 text-sm ${f.estado === "disponible" ? "bg-white/[0.12] ring-1 ring-[#ffd36e]/50" : "border border-dashed border-white/20 text-white/55"}`}
+                >
+                  <span className="text-xs font-bold text-[#ffd36e]">Dogma {i + 1}</span>
+                  <span className="block font-semibold leading-snug">{f.dogma}</span>
+                  <span className="mt-0.5 block text-xs">{f.estado === "disponible" ? "✓ Disponible" : "🔒 Pronto"}</span>
+                </li>
+              ))}
+            </ol>
             <Link
-              key={f.href}
-              href={f.href}
-              className="group flex flex-col rounded-2xl bg-white/[0.08] p-5 ring-1 ring-white/15 transition hover:bg-white/[0.14]"
+              href="/formacion/interactivas"
+              className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#ffd36e] px-6 py-3.5 font-bold text-[#3b2600] shadow-[0_4px_0_#b07d12] transition hover:translate-y-[-1px]"
             >
-              {f.nuevo && <span className="mb-2 self-start rounded-full bg-[#ffd36e] px-2.5 py-0.5 text-xs font-bold text-[#3b2600]">Nuevo</span>}
-              <span className="font-display text-xl font-semibold">{f.titulo}</span>
-              <span className="mt-1 flex-1 text-white/80">{f.texto}</span>
-              <span className="mt-4 inline-flex items-center gap-2 font-semibold text-[#ffd36e] transition group-hover:translate-x-1">
-                Vivirla <ArrowRight className="h-5 w-5" aria-hidden="true" />
-              </span>
+              Recorrer la Ruta mariana <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </Link>
-          ))}
+          </div>
+          <div className="relative order-first mx-auto h-52 w-60 md:order-last md:h-60 md:w-64" aria-hidden="true">
+            {abiertas.map((f, i) => (
+              <Link
+                key={f.slug}
+                href={f.href}
+                tabIndex={-1}
+                className={`absolute w-36 drop-shadow-[0_20px_35px_rgba(0,0,0,0.6)] transition duration-300 hover:z-10 hover:scale-105 ${
+                  i % 2 === 0 ? "left-0 top-0 -rotate-6" : "bottom-0 right-0 rotate-6"
+                }`}
+              >
+                <ArteFormacion arte={f.arte} glow={i % 2 === 1} />
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </section>

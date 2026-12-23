@@ -66,7 +66,10 @@ export default function Portada({
               <Link href="/formacion" className="hover:text-white">
                 Formación
               </Link>{" "}
-              <ChevronRight className="inline h-3.5 w-3.5" aria-hidden="true" /> Formación interactiva
+              <ChevronRight className="inline h-3.5 w-3.5" aria-hidden="true" />{" "}
+              <Link href="/formacion/interactivas" className="hover:text-white">
+                Ruta mariana
+              </Link>
             </nav>
             <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4 text-xs font-bold uppercase tracking-[0.22em] text-[#ffd36e]">
               {fecha}
