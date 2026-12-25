@@ -2,6 +2,7 @@
 // «La Noche de Belén»: el recorrido del 25 de diciembre, a pantalla completa.
 // 1. Abres el último regalo (el dorado)       5. Dejas tu regalo para el Niño
 // 2. Enciendes la estrella sobre tu pesebre    6. Tu regalo se vuelve estrella en el cielo de Belén
+//    y recorres la enseñanza del día en escenas (magos, octava, pastores, 9 verbos, compromiso)
 // 3. Un momento frente al pesebre (vela)       7. Tu Palabra para el 2027 y tu postal
 // 4. Las preguntas del día
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -23,9 +24,10 @@ import type { DayResult, FiestaDayContent, FiestaMe } from "@/lib/fiestas/types"
 import { cn } from "@/lib/utils";
 import FeastQuiz from "../FeastQuiz";
 import { Confetti, FiestaButton } from "../ui";
+import { NueveVerbos, Octava, Pastores, SeguirEstrella, UnCompromiso } from "./EnsenanzaNavidad";
 import { GOLD_WRAP, RegaloCerrado } from "./Regalo";
 
-type Screen = "abrir" | "estrella" | "vela" | "quiz" | "regalo" | "cielo" | "postal";
+type Screen = "abrir" | "estrella" | "magos" | "octava" | "pastores" | "verbos" | "compromiso" | "vela" | "quiz" | "regalo" | "cielo" | "postal";
 
 /** Palabras para llevar al año nuevo (una sale al azar) */
 const VERSES = [
@@ -754,13 +756,16 @@ export default function NocheBelen({
   onNeedAuth: () => void;
 }) {
   const screens = useMemo<Screen[]>(
-    () => ["abrir", "estrella", "vela", ...(questions.length ? (["quiz"] as const) : []), "regalo", "cielo", "postal"],
+    () => ["abrir", "estrella", "magos", "octava", "pastores", "verbos", "compromiso", "vela", ...(questions.length ? (["quiz"] as const) : []), "regalo", "cielo", "postal"],
     [questions.length],
   );
   const [step, setStep] = useState(0);
   const [opened, setOpened] = useState(false);
   const [placed, setPlaced] = useState(false);
   const [prayed, setPrayed] = useState(false);
+  /** Escenas de la enseñanza ya recorridas (para no repetirlas al volver atrás) */
+  const [visto, setVisto] = useState<Set<Screen>>(() => new Set());
+  const [compromiso, setCompromiso] = useState<number | null>(null);
   const [sky, setSky] = useState<GiftsSky | null>(null);
   const [mine, setMine] = useState<MyGift | null>(null);
   const [burst, setBurst] = useState(0);
@@ -800,6 +805,19 @@ export default function NocheBelen({
   }, []);
 
   const onPrayed = useCallback(() => setPrayed(true), []);
+  const marcar = useCallback((sc: Screen) => {
+    setVisto((v) => (v.has(sc) ? v : new Set(v).add(sc)));
+    setBurst((b) => b + 1);
+  }, []);
+  const fin = useMemo(
+    () => ({
+      magos: () => marcar("magos"),
+      octava: () => marcar("octava"),
+      pastores: () => marcar("pastores"),
+      verbos: () => marcar("verbos"),
+    }),
+    [marcar],
+  );
 
   const share = async () => {
     setSharing(true);
@@ -830,10 +848,17 @@ export default function NocheBelen({
   const blocked =
     (screen === "abrir" && !opened) ||
     (screen === "estrella" && !placed) ||
+    ((screen === "magos" || screen === "octava" || screen === "pastores" || screen === "verbos") && !visto.has(screen)) ||
+    (screen === "compromiso" && compromiso === null) ||
     (screen === "quiz" && Boolean(me) && !result?.answered);
   const nextLabel: Record<Screen, string> = {
     abrir: "La estrella",
-    estrella: "Orar un momento",
+    estrella: "Seguir la estrella",
+    magos: "¿Termina hoy?",
+    octava: "Los pastores",
+    pastores: "Los 9 verbos",
+    verbos: "Mi compromiso",
+    compromiso: "Orar un momento",
     vela: questions.length ? "Las preguntas" : "Mi regalo",
     quiz: "Mi regalo",
     regalo: "Ver el cielo",
@@ -893,6 +918,19 @@ export default function NocheBelen({
                 onPlace={() => {
                   setPlaced(true);
                   setBurst((b) => b + 1);
+                }}
+              />
+            )}
+            {screen === "magos" && <SeguirEstrella done={visto.has("magos")} onDone={fin.magos} />}
+            {screen === "octava" && <Octava done={visto.has("octava")} onDone={fin.octava} />}
+            {screen === "pastores" && <Pastores done={visto.has("pastores")} onDone={fin.pastores} />}
+            {screen === "verbos" && <NueveVerbos done={visto.has("verbos")} onDone={fin.verbos} base={base} starLayer={starLayer} />}
+            {screen === "compromiso" && (
+              <UnCompromiso
+                elegido={compromiso}
+                onElegir={(i) => {
+                  setCompromiso(i);
+                  if (i !== null) setBurst((b) => b + 1);
                 }}
               />
             )}
