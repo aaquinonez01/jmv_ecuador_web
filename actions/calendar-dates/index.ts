@@ -14,6 +14,10 @@ export interface CalendarDatePayload {
   quote?: string;
   quoteAuthor?: string;
   challenge?: string;
+  curiosities?: string;
+  milestones?: string;
+  learnMoreUrl?: string;
+  learnMoreLabel?: string;
   /** Ruta local (/images/...) o URL https; se ignora si se sube "image" */
   imageUrl?: string;
   source?: string;

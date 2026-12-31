@@ -28,6 +28,13 @@ export interface CalendarDateItem {
   quoteAuthor?: string | null;
   /** "¿Cómo vivirlo hoy?": un reto pequeño de oración o servicio */
   challenge?: string | null;
+  /** «¿Sabías que…?»: una curiosidad por párrafo (separadas por línea en blanco) */
+  curiosities?: string | null;
+  /** Momentos importantes: una línea por momento, «1968 | Lo que pasó» */
+  milestones?: string | null;
+  /** «¿Quieres saber más?»: ruta interna (/formacion/...) o URL https */
+  learnMoreUrl?: string | null;
+  learnMoreLabel?: string | null;
   /** URL de Cloudinary o ruta local (/images/...) */
   imageUrl?: string | null;
   source?: string | null;

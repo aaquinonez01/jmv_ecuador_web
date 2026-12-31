@@ -15,6 +15,12 @@ import DetailCountdown from "@/components/calendario/DetailCountdown";
 import SourceList from "@/components/calendario/SourceList";
 import StarField from "@/components/calendario/StarField";
 import { SkyBackdrop } from "@/components/calendario/SkyBackdrop";
+import Narrador from "@/components/calendario/vivo/Narrador";
+import SabiasQue from "@/components/calendario/vivo/SabiasQue";
+import Momentos from "@/components/calendario/vivo/Momentos";
+import { SaberMasCard, SaberMasFlotante } from "@/components/calendario/vivo/SaberMas";
+import { PERSONAJES, personajeDe } from "@/components/calendario/vivo/Personaje";
+import { parseCuriosidades, parseMomentos } from "@/lib/calendario-vivo";
 import { CAT_VARS, categoryStyle, entryToEvent, slugifyFile, storyFilename } from "@/components/calendario/shared";
 
 // ISR: ver app/calendario/page.tsx
@@ -56,6 +62,11 @@ export default async function CalendarDatePage({ params }: Props) {
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean);
+
+  const personaje = personajeDe(item.slug);
+  const curiosidades = parseCuriosidades(item.curiosities);
+  const momentos = parseMomentos(item.milestones);
+  const saberMas = item.learnMoreUrl ? { href: item.learnMoreUrl, label: item.learnMoreLabel || "Descúbrelo en la formación" } : null;
 
   // Anterior y siguiente en el orden del año (diciembre enlaza con enero)
   const ordered = sortByMonthDay(datesToEntries(all.some((d) => d.id === item.id) ? all : [...all, item], now));
@@ -139,11 +150,30 @@ export default async function CalendarDatePage({ params }: Props) {
         <article className="min-w-0 max-w-3xl">
           <p className="font-display text-2xl leading-snug text-fg sm:text-3xl">{item.summary}</p>
 
+          {saberMas && (
+            <div className="mt-8">
+              <SaberMasCard id="saber-mas" href={saberMas.href} label={saberMas.label} personaje={personaje} />
+            </div>
+          )}
+
           {paragraphs.length > 0 && (
-            <div className="mt-8 space-y-5 text-lg leading-relaxed text-fg-soft">
-              {paragraphs.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
+            <section aria-label={`La historia, contada por ${PERSONAJES[personaje].nombre}`} className="mt-12">
+              <p className="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-(--cat)">
+                {PERSONAJES[personaje].nombre} te lo cuenta
+              </p>
+              <Narrador paragraphs={paragraphs} personaje={personaje} saludo={`¡Hola! ${PERSONAJES[personaje].frase}.`} />
+            </section>
+          )}
+
+          {curiosidades.length > 0 && (
+            <div className="mt-16">
+              <SabiasQue items={curiosidades} personaje={personaje} />
+            </div>
+          )}
+
+          {momentos.length > 0 && (
+            <div className="mt-16">
+              <Momentos items={momentos} thisYear={now.getFullYear()} />
             </div>
           )}
 
@@ -164,6 +194,12 @@ export default async function CalendarDatePage({ params }: Props) {
           {item.challenge && (
             <div className="mt-12">
               <ChallengeCard slug={item.slug} challenge={item.challenge} />
+            </div>
+          )}
+
+          {saberMas && (
+            <div className="mt-12">
+              <SaberMasCard href={saberMas.href} label={saberMas.label} personaje={personaje === "vale" ? "mati" : "vale"} />
             </div>
           )}
 
@@ -191,6 +227,8 @@ export default async function CalendarDatePage({ params }: Props) {
           </div>
         </aside>
       </div>
+
+      {saberMas && <SaberMasFlotante href={saberMas.href} targetId="saber-mas" />}
 
       <div className="mt-20">
         <DateNav prev={prev} next={next} />

@@ -569,3 +569,47 @@ html {
 .admin-scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
 .admin-scroll::-webkit-scrollbar { width: 6px; }
 .admin-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 999px; }
+
+/* Vale y Mati (Año Vicenciano): parpadeo, boca que habla, saludo */
+.pj-ojos {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pj-parpadeo 4.2s infinite;
+}
+.pj-boca-a,
+.pj-boca-b {
+  animation: pj-boca 0.32s steps(1) infinite;
+}
+.pj-boca-b {
+  animation-delay: 0.16s;
+}
+.pj-mano {
+  transform-box: view-box;
+  transform-origin: 150px 196px;
+  animation: pj-saludo 1.4s ease-in-out infinite;
+}
+.pj-cola {
+  transform-box: view-box;
+  transform-origin: 150px 80px;
+  animation: pj-cola 2.6s ease-in-out infinite;
+}
+@keyframes pj-parpadeo {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes pj-boca {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@keyframes pj-saludo {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-14deg); }
+}
+@keyframes pj-cola {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pj-ojos, .pj-boca-a, .pj-boca-b, .pj-mano, .pj-cola { animation: none; }
+  .pj-boca-b { opacity: 0; }
+}

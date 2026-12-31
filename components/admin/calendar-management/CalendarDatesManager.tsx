@@ -71,6 +71,10 @@ interface FormState {
   quote: string;
   quoteAuthor: string;
   challenge: string;
+  curiosities: string;
+  milestones: string;
+  learnMoreUrl: string;
+  learnMoreLabel: string;
   imageUrl: string;
   image: File | null;
   source: string;
@@ -94,6 +98,10 @@ const emptyForm = (): FormState => ({
   quote: "",
   quoteAuthor: "",
   challenge: "",
+  curiosities: "",
+  milestones: "",
+  learnMoreUrl: "",
+  learnMoreLabel: "",
   imageUrl: "",
   image: null,
   source: "",
@@ -116,6 +124,10 @@ function toForm(item: CalendarDateItem): FormState {
     quote: item.quote ?? "",
     quoteAuthor: item.quoteAuthor ?? "",
     challenge: item.challenge ?? "",
+    curiosities: item.curiosities ?? "",
+    milestones: item.milestones ?? "",
+    learnMoreUrl: item.learnMoreUrl ?? "",
+    learnMoreLabel: item.learnMoreLabel ?? "",
     imageUrl: item.imageUrl ?? "",
     image: null,
     source: item.source ?? "",
@@ -526,6 +538,62 @@ function CalendarDateForm({
         </Field>
       </FormSection>
 
+      <FormSection title="Para que sea más vivo">
+        <Field label="¿Sabías que…?" hint="Una curiosidad por párrafo (deja una línea en blanco entre cada una). Cada una sale en una nube para tocar.">
+          {({ id, describedBy }) => (
+            <textarea
+              id={id}
+              rows={5}
+              value={form.curiosities}
+              onChange={(e) => onChange({ curiosities: e.target.value })}
+              maxLength={4000}
+              aria-describedby={describedBy}
+              className={`${inputClass} resize-y py-2`}
+            />
+          )}
+        </Field>
+        <Field label="Momentos importantes" hint="Uno por línea: año | lo que pasó. Ej. 1968 | Pablo VI crea la Jornada Mundial de la Paz">
+          {({ id, describedBy }) => (
+            <textarea
+              id={id}
+              rows={4}
+              value={form.milestones}
+              onChange={(e) => onChange({ milestones: e.target.value })}
+              maxLength={4000}
+              aria-describedby={describedBy}
+              className={`${inputClass} resize-y py-2`}
+            />
+          )}
+        </Field>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="«¿Quieres saber más?»: enlace" hint="Ruta de la formación, ej. /formacion/maria-madre-de-dios. Vacío = sin botón.">
+            {({ id, describedBy }) => (
+              <input
+                id={id}
+                value={form.learnMoreUrl}
+                onChange={(e) => onChange({ learnMoreUrl: e.target.value })}
+                placeholder="/formacion/..."
+                maxLength={300}
+                aria-describedby={describedBy}
+                className={inputClass}
+              />
+            )}
+          </Field>
+          <Field label="Nombre de la formación" hint="Ej. María, Madre de Dios">
+            {({ id, describedBy }) => (
+              <input
+                id={id}
+                value={form.learnMoreLabel}
+                onChange={(e) => onChange({ learnMoreLabel: e.target.value })}
+                maxLength={120}
+                aria-describedby={describedBy}
+                className={inputClass}
+              />
+            )}
+          </Field>
+        </div>
+      </FormSection>
+
       <FormSection title="Imagen">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-[200px_1fr]">
           <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-200 bg-slate-50">
@@ -796,6 +864,10 @@ export default function CalendarDatesManager() {
       quote: form.quote.trim(),
       quoteAuthor: form.quoteAuthor.trim(),
       challenge: form.challenge.trim(),
+      curiosities: form.curiosities.trim(),
+      milestones: form.milestones.trim(),
+      learnMoreUrl: form.learnMoreUrl.trim(),
+      learnMoreLabel: form.learnMoreLabel.trim(),
       source: form.source.trim(),
       verified: form.verified,
       published: form.published,
