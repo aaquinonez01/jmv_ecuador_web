@@ -14,12 +14,16 @@ function Estrella({ x, y, r = 7 }: { x: number; y: number; r?: number }) {
   const pts = Array.from({ length: 16 }, (_, i) => {
     const a = (Math.PI / 8) * i - Math.PI / 2;
     const rr = i % 2 ? r * 0.38 : r;
-    return `${x + Math.cos(a) * rr},${y + Math.sin(a) * rr}`;
+    return `${(x + Math.cos(a) * rr).toFixed(1)},${(y + Math.sin(a) * rr).toFixed(1)}`;
   }).join(" ");
   return <polygon points={pts} fill="#ffd36e" stroke="#9a6504" strokeWidth={0.6} />;
 }
 
-export function IconoArte({ glow = false, nino = 1 }: { glow?: boolean; nino?: number }) {
+/** Errores que se pueden esconder en el ícono (juego «Encuentra los errores») */
+export type ErrorIcono = "thea" | "cruz" | "mano" | "rollo" | "estrellas";
+
+export function IconoArte({ glow = false, nino = 1, err }: { glow?: boolean; nino?: number; err?: ReadonlySet<ErrorIcono> }) {
+  const e = (k: ErrorIcono) => !!err?.has(k);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" role="img" aria-label="Ícono de María, Madre de Dios, con el Niño Jesús">
       <defs>
@@ -52,8 +56,14 @@ export function IconoArte({ glow = false, nino = 1 }: { glow?: boolean; nino?: n
       <rect x="14" y="14" width={W - 28} height={H - 28} rx="12" fill="none" stroke="#fff3c4" strokeOpacity="0.5" strokeWidth="1.5" />
 
       {/* Letras griegas */}
-      <text x="48" y="66" textAnchor="middle" fontFamily="Georgia, serif" fontSize="22" fontWeight="700" fill="#8e1f2b">ΜΡ</text>
-      <text x="236" y="66" textAnchor="middle" fontFamily="Georgia, serif" fontSize="22" fontWeight="700" fill="#8e1f2b">ΘΥ</text>
+      {e("thea") ? (
+        <text x="48" y="66" textAnchor="middle" fontFamily="Georgia, serif" fontSize="22" fontWeight="700" fill="#8e1f2b">ΘΕΑ</text>
+      ) : (
+        <>
+          <text x="48" y="66" textAnchor="middle" fontFamily="Georgia, serif" fontSize="22" fontWeight="700" fill="#8e1f2b">ΜΡ</text>
+          <text x="236" y="66" textAnchor="middle" fontFamily="Georgia, serif" fontSize="22" fontWeight="700" fill="#8e1f2b">ΘΥ</text>
+        </>
+      )}
       <text x="262" y="142" textAnchor="middle" fontFamily="Georgia, serif" fontSize="15" fontWeight="700" fill="#8e1f2b">IC</text>
       <text x="262" y="160" textAnchor="middle" fontFamily="Georgia, serif" fontSize="15" fontWeight="700" fill="#8e1f2b">XC</text>
 
@@ -78,11 +88,15 @@ export function IconoArte({ glow = false, nino = 1 }: { glow?: boolean; nino?: n
       <path d="M134 150 q6 3 12 0" stroke="#9b3b37" strokeWidth="2.2" fill="none" strokeLinecap="round" />
 
       {/* Estrellas del manto: frente y hombro */}
-      <Estrella x={140} y={78} />
-      <Estrella x={92} y={196} />
+      {!e("estrellas") && (
+        <>
+          <Estrella x={140} y={78} />
+          <Estrella x={92} y={196} />
+        </>
+      )}
 
       {/* Mano de María que señala al Niño */}
-      <g>
+      <g opacity={e("mano") ? 0 : 1}>
         <path d="M96 300 C 104 280 120 270 138 268 L 160 262 C 166 261 168 268 162 271 L 146 278 L 150 282 C 156 284 154 291 148 290 L 128 300 C 114 308 100 310 96 300 Z" fill="#e7bf95" stroke="#a67650" strokeWidth="1" />
       </g>
 
@@ -91,10 +105,14 @@ export function IconoArte({ glow = false, nino = 1 }: { glow?: boolean; nino?: n
         {glow && <circle cx="205" cy="230" r="90" fill="url(#th-luz)" />}
         {/* Aureola con cruz */}
         <circle cx="205" cy="176" r="32" fill="url(#th-halo)" stroke="#9a6504" strokeWidth="1.2" />
-        <path d="M205 144 L 205 160 M205 192 L 205 208 M173 176 L 189 176 M221 176 L 237 176" stroke="#b4232f" strokeWidth="5" strokeLinecap="round" />
-        <text x="190" y="158" textAnchor="middle" fontFamily="Georgia, serif" fontSize="9" fontWeight="700" fill="#8e1f2b">Ο</text>
-        <text x="222" y="158" textAnchor="middle" fontFamily="Georgia, serif" fontSize="9" fontWeight="700" fill="#8e1f2b">Ω</text>
-        <text x="225" y="198" textAnchor="middle" fontFamily="Georgia, serif" fontSize="9" fontWeight="700" fill="#8e1f2b">Ν</text>
+        {!e("cruz") && (
+          <>
+            <path d="M205 144 L 205 160 M205 192 L 205 208 M173 176 L 189 176 M221 176 L 237 176" stroke="#b4232f" strokeWidth="5" strokeLinecap="round" />
+            <text x="190" y="158" textAnchor="middle" fontFamily="Georgia, serif" fontSize="9" fontWeight="700" fill="#8e1f2b">Ο</text>
+            <text x="222" y="158" textAnchor="middle" fontFamily="Georgia, serif" fontSize="9" fontWeight="700" fill="#8e1f2b">Ω</text>
+            <text x="225" y="198" textAnchor="middle" fontFamily="Georgia, serif" fontSize="9" fontWeight="700" fill="#8e1f2b">Ν</text>
+          </>
+        )}
         {/* Rostro del Niño */}
         <ellipse cx="205" cy="180" rx="16" ry="19" fill="#e7bf95" />
         <path d="M193 170 q12 -10 24 0" stroke="#6b4423" strokeWidth="4" fill="none" strokeLinecap="round" />
@@ -107,7 +125,7 @@ export function IconoArte({ glow = false, nino = 1 }: { glow?: boolean; nino?: n
         {/* Mano que bendice */}
         <path d="M176 226 C 170 222 170 214 176 212 C 180 210 184 214 184 220 L 186 232 C 186 238 178 236 176 226 Z" fill="#e7bf95" stroke="#a67650" strokeWidth="1" />
         {/* Rollo de la Palabra */}
-        <rect x="224" y="262" width="26" height="12" rx="6" fill="#fbf3dc" stroke="#a67650" strokeWidth="1" transform="rotate(-24 237 268)" />
+        {!e("rollo") && <rect x="224" y="262" width="26" height="12" rx="6" fill="#fbf3dc" stroke="#a67650" strokeWidth="1" transform="rotate(-24 237 268)" />}
       </motion.g>
     </svg>
   );

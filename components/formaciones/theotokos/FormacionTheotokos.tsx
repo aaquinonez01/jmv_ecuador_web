@@ -15,9 +15,9 @@ export default function FormacionTheotokos({ posicion }: { posicion: Posicion | 
       fecha="1 de enero · Solemnidad de Santa María, Madre de Dios"
       titulo={TITULO}
       subtitulo="Theotokos"
-      intro="¿Cómo puede una mujer ser madre de Dios, si Dios existe desde siempre? Descúbrelo tocando un ícono, jugando con un concilio y armando el razonamiento de la Iglesia. Fiel al Catecismo, sin rodeos y sin herejías."
+      intro="¿Cómo puede una mujer ser madre de Dios, si Dios existe desde siempre? Arma un ícono, vota en el Concilio de Éfeso, experimenta en el laboratorio, caza herejías y escapa de 3 candados. Fiel al Catecismo, sin rodeos y sin herejías."
       arte={<IconoArte glow />}
-      resumen="3 preguntas, 1 juego, 3 pausas"
+      resumen="8 juegos, 3 preguntas, 3 pausas"
       preguntas={[P1.pregunta, P2.pregunta, P3.pregunta]}
       recursos={PROFUNDIZAR}
       flujo={(p) => <Theotokos {...p} />}
