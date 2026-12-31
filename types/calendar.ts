@@ -30,6 +30,8 @@ export interface CalendarDateItem {
   challenge?: string | null;
   /** «¿Sabías que…?»: una curiosidad por párrafo (separadas por línea en blanco) */
   curiosities?: string | null;
+  /** La historia como chat: «Vale: …», «Mati: …», «Quiz: pregunta | *correcta | otra» */
+  dialogue?: string | null;
   /** Momentos importantes: una línea por momento, «1968 | Lo que pasó» */
   milestones?: string | null;
   /** «¿Quieres saber más?»: ruta interna (/formacion/...) o URL https */

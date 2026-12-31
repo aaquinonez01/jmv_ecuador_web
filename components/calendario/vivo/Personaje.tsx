@@ -26,12 +26,15 @@ export default function Personaje({
   animo = "quieto",
   className,
   saluda = false,
+  cara = false,
 }: {
   id: PersonajeId;
   animo?: Animo;
   className?: string;
   /** Levanta la mano para saludar */
   saluda?: boolean;
+  /** Solo la cara (para avatares redondos) */
+  cara?: boolean;
 }) {
   const vale = id === "vale";
   const piensa = animo === "piensa";
@@ -39,7 +42,7 @@ export default function Personaje({
   const py = piensa ? -4 : 0;
   const px = piensa ? 3 : 0;
   return (
-    <svg viewBox="0 0 200 230" className={className} role="img" aria-label={`${PERSONAJES[id].nombre}, joven de JMV`}>
+    <svg viewBox={cara ? "30 22 140 140" : "0 0 200 230"} className={className} role="img" aria-label={`${PERSONAJES[id].nombre}, joven de JMV`}>
       {/* Pelo de atrás (Vale: melena y cola) */}
       {vale && (
         <g fill={PELO}>

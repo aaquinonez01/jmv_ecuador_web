@@ -73,6 +73,7 @@ interface FormState {
   challenge: string;
   curiosities: string;
   milestones: string;
+  dialogue: string;
   learnMoreUrl: string;
   learnMoreLabel: string;
   imageUrl: string;
@@ -100,6 +101,7 @@ const emptyForm = (): FormState => ({
   challenge: "",
   curiosities: "",
   milestones: "",
+  dialogue: "",
   learnMoreUrl: "",
   learnMoreLabel: "",
   imageUrl: "",
@@ -126,6 +128,7 @@ function toForm(item: CalendarDateItem): FormState {
     challenge: item.challenge ?? "",
     curiosities: item.curiosities ?? "",
     milestones: item.milestones ?? "",
+    dialogue: item.dialogue ?? "",
     learnMoreUrl: item.learnMoreUrl ?? "",
     learnMoreLabel: item.learnMoreLabel ?? "",
     imageUrl: item.imageUrl ?? "",
@@ -539,6 +542,22 @@ function CalendarDateForm({
       </FormSection>
 
       <FormSection title="Para que sea más vivo">
+        <Field
+          label="La historia como chat (Vale y Mati)"
+          hint="Un mensaje por línea: «Vale: …» o «Mati: …» (frases cortas). Mini pregunta: «Quiz: ¿pregunta? | opción | *opción correcta | opción». Vacío = se arma sola con la historia."
+        >
+          {({ id, describedBy }) => (
+            <textarea
+              id={id}
+              rows={8}
+              value={form.dialogue}
+              onChange={(e) => onChange({ dialogue: e.target.value })}
+              maxLength={8000}
+              aria-describedby={describedBy}
+              className={`${inputClass} resize-y py-2 font-mono text-xs`}
+            />
+          )}
+        </Field>
         <Field label="¿Sabías que…?" hint="Una curiosidad por párrafo (deja una línea en blanco entre cada una). Cada una sale en una nube para tocar.">
           {({ id, describedBy }) => (
             <textarea
@@ -866,6 +885,7 @@ export default function CalendarDatesManager() {
       challenge: form.challenge.trim(),
       curiosities: form.curiosities.trim(),
       milestones: form.milestones.trim(),
+      dialogue: form.dialogue.trim(),
       learnMoreUrl: form.learnMoreUrl.trim(),
       learnMoreLabel: form.learnMoreLabel.trim(),
       source: form.source.trim(),

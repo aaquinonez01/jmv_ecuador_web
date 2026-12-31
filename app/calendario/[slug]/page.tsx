@@ -15,12 +15,14 @@ import DetailCountdown from "@/components/calendario/DetailCountdown";
 import SourceList from "@/components/calendario/SourceList";
 import StarField from "@/components/calendario/StarField";
 import { SkyBackdrop } from "@/components/calendario/SkyBackdrop";
-import Narrador from "@/components/calendario/vivo/Narrador";
+import Escena from "@/components/calendario/vivo/Escena";
+import ArteFormacion from "@/components/formaciones/ArteFormacion";
+import { arteDe } from "@/components/formaciones/catalogo";
 import SabiasQue from "@/components/calendario/vivo/SabiasQue";
 import Momentos from "@/components/calendario/vivo/Momentos";
 import { SaberMasCard, SaberMasFlotante } from "@/components/calendario/vivo/SaberMas";
 import { PERSONAJES, personajeDe } from "@/components/calendario/vivo/Personaje";
-import { parseCuriosidades, parseMomentos } from "@/lib/calendario-vivo";
+import { charlaDesdeHistoria, parseCharla, parseCuriosidades, parseMomentos } from "@/lib/calendario-vivo";
 import { CAT_VARS, categoryStyle, entryToEvent, slugifyFile, storyFilename } from "@/components/calendario/shared";
 
 // ISR: ver app/calendario/page.tsx
@@ -66,6 +68,10 @@ export default async function CalendarDatePage({ params }: Props) {
   const personaje = personajeDe(item.slug);
   const curiosidades = parseCuriosidades(item.curiosities);
   const momentos = parseMomentos(item.milestones);
+  const escrita = parseCharla(item.dialogue);
+  const charla = escrita.length ? escrita : charlaDesdeHistoria(paragraphs, personaje);
+  // Si la fecha lleva a una formación con arte (María), ese arte es la imagen de la fecha
+  const arte = !item.imageUrl && item.learnMoreUrl?.startsWith("/formacion/") ? arteDe(item.learnMoreUrl.split("/")[2] ?? "") : null;
   const saberMas = item.learnMoreUrl ? { href: item.learnMoreUrl, label: item.learnMoreLabel || "Descúbrelo en la formación" } : null;
 
   // Anterior y siguiente en el orden del año (diciembre enlaza con enero)
@@ -130,6 +136,12 @@ export default async function CalendarDatePage({ params }: Props) {
             </div>
           </div>
 
+          {arte ? (
+            <div className="relative mx-auto aspect-[300/380] w-full max-w-[15rem] drop-shadow-[0_20px_40px_rgba(0,0,0,0.5)] sm:max-w-xs lg:max-w-sm">
+              <div aria-hidden="true" className="absolute -inset-8 -z-10 rounded-full bg-accent-gold/25 blur-3xl" />
+              <ArteFormacion arte={arte} glow />
+            </div>
+          ) : (
           <div className="relative mx-auto aspect-square w-full max-w-[16rem] sm:max-w-sm lg:max-w-md">
             <StarsRing
               withCircle
@@ -143,6 +155,7 @@ export default async function CalendarDatePage({ params }: Props) {
               className="absolute inset-[17%] rounded-full border border-line-card shadow-card-lg dark:shadow-2xl dark:shadow-black/50"
             />
           </div>
+          )}
         </div>
       </section>
 
@@ -156,12 +169,19 @@ export default async function CalendarDatePage({ params }: Props) {
             </div>
           )}
 
-          {paragraphs.length > 0 && (
-            <section aria-label={`La historia, contada por ${PERSONAJES[personaje].nombre}`} className="mt-12">
-              <p className="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-(--cat)">
-                {PERSONAJES[personaje].nombre} te lo cuenta
-              </p>
-              <Narrador paragraphs={paragraphs} personaje={personaje} saludo={`¡Hola! ${PERSONAJES[personaje].frase}.`} />
+          {charla.length > 0 && (
+            <section aria-labelledby="charla-title" className="mt-12">
+              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-(--cat)">La historia de hoy</p>
+              <h2 id="charla-title" className="mb-4 font-display text-3xl font-semibold leading-tight text-fg sm:text-4xl">
+                {PERSONAJES[personaje].nombre} y {PERSONAJES[personaje === "vale" ? "mati" : "vale"].nombre} te la cuentan
+              </h2>
+              {/* Para lectores de pantalla y buscadores: la historia completa */}
+              <div className="sr-only">
+                {paragraphs.map((p, i) => (
+                  <p key={i}>{p}</p>
+                ))}
+              </div>
+              <Escena lineas={charla} izquierda={personaje} />
             </section>
           )}
 
