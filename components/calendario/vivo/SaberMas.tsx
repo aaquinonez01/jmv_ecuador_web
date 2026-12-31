@@ -42,20 +42,23 @@ export function SaberMasCard({ href, label, personaje, id }: { href: string; lab
   );
 }
 
-/** Píldora fija abajo (solo celular), aparece al bajar y se oculta si el botón grande está a la vista */
-export function SaberMasFlotante({ href, targetId }: { href: string; targetId: string }) {
+/** Píldora fija abajo (solo celular): aparece después de la historia y se oculta si el botón grande está a la vista */
+export function SaberMasFlotante({ href, targetId, despuesDe }: { href: string; targetId: string; despuesDe?: string }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     const onScroll = () => {
       const el = document.getElementById(targetId);
       const r = el?.getBoundingClientRect();
       const visible = r ? r.top < window.innerHeight && r.bottom > 0 : false;
-      setShow(window.scrollY > 500 && !visible);
+      // Solo cuando ya pasaron la historia (para que no se vayan antes de verla)
+      const ancla = despuesDe ? document.getElementById(despuesDe)?.getBoundingClientRect() : null;
+      const pasada = ancla ? ancla.top < window.innerHeight * 0.5 : window.scrollY > 500;
+      setShow(pasada && !visible);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [targetId]);
+  }, [targetId, despuesDe]);
 
   return (
     <AnimatePresence>

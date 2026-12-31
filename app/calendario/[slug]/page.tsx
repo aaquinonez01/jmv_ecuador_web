@@ -163,12 +163,6 @@ export default async function CalendarDatePage({ params }: Props) {
         <article className="min-w-0 max-w-3xl">
           <p className="font-display text-2xl leading-snug text-fg sm:text-3xl">{item.summary}</p>
 
-          {saberMas && (
-            <div className="mt-8">
-              <SaberMasCard id="saber-mas" href={saberMas.href} label={saberMas.label} personaje={personaje} />
-            </div>
-          )}
-
           {charla.length > 0 && (
             <section aria-labelledby="charla-title" className="mt-12">
               <p className="text-sm font-semibold uppercase tracking-[0.16em] text-(--cat)">La historia de hoy</p>
@@ -183,6 +177,13 @@ export default async function CalendarDatePage({ params }: Props) {
               </div>
               <Escena lineas={charla} izquierda={personaje} />
             </section>
+          )}
+
+          {/* Después de la historia: para profundizar y resolver dudas */}
+          {saberMas && (
+            <div id="tras-historia" className="mt-10">
+              <SaberMasCard id="saber-mas" href={saberMas.href} label={saberMas.label} personaje={personaje} />
+            </div>
           )}
 
           {curiosidades.length > 0 && (
@@ -248,7 +249,7 @@ export default async function CalendarDatePage({ params }: Props) {
         </aside>
       </div>
 
-      {saberMas && <SaberMasFlotante href={saberMas.href} targetId="saber-mas" />}
+      {saberMas && <SaberMasFlotante href={saberMas.href} targetId="saber-mas" despuesDe="tras-historia" />}
 
       <div className="mt-20">
         <DateNav prev={prev} next={next} />

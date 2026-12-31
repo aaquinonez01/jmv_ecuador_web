@@ -3,8 +3,8 @@
 // con una frase corta de quien habla. Se toca para seguir. Las mini preguntas salen en la
 // misma nube y se responden tocando nubecitas.
 
-import { useMemo, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import { RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Linea } from "@/lib/calendario-vivo";
@@ -70,6 +70,19 @@ export default function Escena({ lineas, izquierda }: { lineas: Linea[]; izquier
   const fin = i >= pasos.length;
   const habla: PersonajeId | null = paso?.tipo === "msg" ? paso.quien : null;
   const totalQuiz = pasos.filter((p) => p.tipo === "quiz").length;
+  const raiz = useRef<HTMLDivElement>(null);
+  const visible = useInView(raiz, { margin: "-80px" });
+
+  // Avanza solo mientras sigue la conversación del que cuenta; solo se toca cuando le toca
+  // al otro personaje (o hay que responder una pregunta)
+  const sig = pasos[i + 1];
+  const auto = paso?.tipo === "msg" && !!sig && !(sig.tipo === "msg" && sig.quien === derecha);
+  const espera = paso?.tipo === "msg" ? Math.min(7000, 1600 + paso.texto.length * 42) : 0;
+  useEffect(() => {
+    if (!auto || !visible) return;
+    const t = setTimeout(() => setI((v) => v + 1), espera);
+    return () => clearTimeout(t);
+  }, [auto, visible, espera, i]);
 
   const seguir = () => {
     if (!paso) return;
@@ -92,7 +105,7 @@ export default function Escena({ lineas, izquierda }: { lineas: Linea[]; izquier
   const lado = habla === izquierda ? "izq" : habla === derecha ? "der" : "centro";
 
   return (
-    <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-[#0f2547] via-[#1d4e8a] to-[#4f8fe0] px-3 pb-4 pt-5 shadow-card-lg sm:px-6">
+    <div ref={raiz} className="relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-[#0f2547] via-[#1d4e8a] to-[#4f8fe0] px-3 pb-4 pt-5 shadow-card-lg sm:px-6">
       {/* Estrellitas */}
       {[
         [8, 10], [22, 5], [78, 8], [90, 16], [55, 4], [36, 14], [68, 20], [14, 26],
@@ -116,6 +129,11 @@ export default function Escena({ lineas, izquierda }: { lineas: Linea[]; izquier
             aria-label={paso?.tipo === "msg" ? `${PERSONAJES[paso.quien].nombre}: ${paso.texto}. Toca para seguir` : undefined}
           >
             <NubeForma className="absolute inset-0 h-full w-full drop-shadow-[0_10px_24px_rgba(0,0,0,0.25)]" />
+            {auto && visible && !reduce && (
+              <span aria-hidden className="absolute bottom-[18%] left-[30%] right-[30%] h-1 overflow-hidden rounded-full bg-[#cfe0f5]">
+                <motion.span className="block h-full bg-[#2f6fbf]" initial={{ width: "0%" }} animate={{ width: "100%" }} transition={{ duration: espera / 1000, ease: "linear" }} />
+              </span>
+            )}
             <span className="relative flex min-h-[12.5rem] flex-col items-center justify-center px-[15%] py-10 text-[#0f2547]">
               {fin ? (
                 <>
@@ -220,9 +238,12 @@ export default function Escena({ lineas, izquierda }: { lineas: Linea[]; izquier
             type="button"
             onClick={seguir}
             disabled={paso?.tipo === "quiz" && resp === null}
-            className="inline-flex min-h-11 items-center rounded-full bg-accent-gold px-5 text-sm font-bold text-[#3b2600] shadow-[0_3px_0_#9a6504] disabled:opacity-40"
+            className={cn(
+              "inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold shadow-[0_3px_0_#9a6504] disabled:opacity-40",
+              auto ? "bg-white/25 text-white shadow-none" : "animate-pulse bg-accent-gold text-[#3b2600]",
+            )}
           >
-            Sigue 👉
+            {sig?.tipo === "msg" && sig.quien === derecha && paso?.tipo !== "quiz" ? `Le toca a ${PERSONAJES[derecha].nombre} 👉` : "Sigue 👉"}
           </button>
         )}
       </div>
