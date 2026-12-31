@@ -7,7 +7,7 @@ import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform
 import { Citas, Conversen, Errores, Kicker, Parrafo, Titulo } from "@/components/formaciones/shared/piezas";
 import Personaje from "@/components/calendario/vivo/Personaje";
 import { IconoArte, type ErrorIcono } from "./Icono";
-import { P1, P2, P3, TARJETAS } from "./contenido";
+import { CANDADOS, EFESO, ERRORES, EXPERIMENTOS, LUGARES, P1, P2, P3, TARJETAS, type Escena, type Exp } from "./contenido";
 
 type Props = { group: boolean; onReady: () => void };
 
@@ -172,16 +172,6 @@ export function ArmaIcono({ group, onReady }: Props) {
 }
 
 /* ═══════════════ 2. El Concilio de Éfeso ═══════════════ */
-
-type Escena = { quien: "Mati" | "Vale" | "Nestorio" | "Cirilo"; texto: string };
-
-const EFESO: Escena[] = [
-  { quien: "Mati", texto: "¡Viajamos al año 431! Estamos en Éfeso, una ciudad junto al mar 🌊" },
-  { quien: "Vale", texto: "Hay una discusión enorme: ¿cómo se debe llamar a María? Escucha a los dos." },
-  { quien: "Nestorio", texto: "María es madre del hombre Jesús. Llámenla «Christotokos»: madre de Cristo. Pero de Dios… no." },
-  { quien: "Cirilo", texto: "El niño que nació de María es el mismo Hijo eterno de Dios. ¡Uno solo! Por eso ella es «Theotokos»: Madre de Dios." },
-  { quien: "Mati", texto: "Ahora tú eres uno de los obispos del concilio. ¡Te toca votar! 🗳️" },
-];
 
 const AVATAR: Record<Escena["quien"], string> = { Mati: "mati", Vale: "vale", Nestorio: "🧔🏻", Cirilo: "👴🏽" };
 
@@ -414,16 +404,6 @@ export function DeQuienEsMama({ group, onReady }: Props) {
 }
 
 /* ═══════════════ 4. El laboratorio de Calcedonia ═══════════════ */
-
-type Exp = "mezclar" | "cambiar" | "partir" | "separar" | "mitad";
-
-const EXPERIMENTOS: { id: Exp; boton: string; ley?: string; titulo: string; texto: string }[] = [
-  { id: "mezclar", boton: "🌀 Mezclarlos", ley: "confusion", titulo: "💥 ¡Sin confusión!", texto: "No se mezclan en una sopa: Dios sigue siendo Dios y el hombre sigue siendo hombre." },
-  { id: "cambiar", boton: "🪄 Convertir uno en el otro", ley: "cambio", titulo: "💥 ¡Sin cambio!", texto: "La divinidad no se vuelve humanidad, ni al revés." },
-  { id: "partir", boton: "✂️ Hacer dos Jesús", ley: "division", titulo: "💥 ¡Sin división!", texto: "No son dos «alguien»: es una sola Persona, el Hijo de Dios." },
-  { id: "separar", boton: "↔️ Separarlos", ley: "separacion", titulo: "💥 ¡Sin separación!", texto: "Desde la Encarnación nunca se separan: son, para siempre, del mismo Hijo." },
-  { id: "mitad", boton: "➗ Mitad y mitad", titulo: "💥 ¡Tampoco!", texto: "No es 50% Dios y 50% hombre: es 100% Dios y 100% hombre." },
-];
 
 function Frasco({ color, label, x = 0, tint }: { color: string; label: string; x?: number; tint?: string }) {
   return (
@@ -738,13 +718,6 @@ export function Detector({ onDone }: { group: boolean; onDone: (ok: number, tota
 
 /* ═══════════════ 6. Encuentra los 5 errores ═══════════════ */
 
-const ERRORES: { id: ErrorIcono; x: number; y: number; r: number; titulo: string; texto: string }[] = [
-  { id: "thea", x: 48, y: 60, r: 40, titulo: "Dice ΘΕΑ: «diosa»", texto: "El ícono verdadero dice ΜΡ ΘΥ: «Madre de Dios». María NO es diosa: es criatura." },
-  { id: "cruz", x: 205, y: 176, r: 40, titulo: "Falta la cruz en la aureola del Niño", texto: "Solo Jesús la lleva, con «El que es»: el Niño es Dios." },
-  { id: "mano", x: 128, y: 288, r: 40, titulo: "María ya no señala a Jesús", texto: "Toda su grandeza viene de su Hijo: ella siempre nos lleva a Él." },
-  { id: "rollo", x: 237, y: 268, r: 34, titulo: "Falta el rollo", texto: "El Niño es la Palabra eterna de Dios hecha carne (Jn 1,14)." },
-  { id: "estrellas", x: 140, y: 78, r: 34, titulo: "Faltan las estrellas", texto: "Recuerdan que María es siempre virgen (CIC 499)." },
-];
 const TODOS_ERRORES = new Set<ErrorIcono>(ERRORES.map((e) => e.id));
 
 export function CincoErrores({ group, onReady }: Props) {
@@ -839,22 +812,6 @@ export function CincoErrores({ group, onReady }: Props) {
 
 /* ═══════════════ 7. Escape room: 3 candados ═══════════════ */
 
-const CANDADOS: { pista: string; ruedas: string[][]; codigo: string[]; abre: string }[] = [
-  { pista: "¿En qué año el Concilio de Éfeso llamó a María «Theotokos»?", ruedas: [["1", "2", "3", "4", "5"], ["0", "1", "2", "3", "4"], ["0", "1", "2", "3", "4"]], codigo: ["4", "3", "1"], abre: "¡Año 431!" },
-  {
-    pista: "En Jesús: ¿cuántas Personas? ¿Cuántas naturalezas?",
-    ruedas: [["1", "2", "3"], ["1", "2", "3"]],
-    codigo: ["1", "2"],
-    abre: "Una Persona, dos naturalezas",
-  },
-  {
-    pista: "Arma el título griego de María, sílaba por sílaba",
-    ruedas: [["CHRIS", "THEO", "AN"], ["TA", "TO", "TE"], ["MOS", "KIA", "KOS"]],
-    codigo: ["THEO", "TO", "KOS"],
-    abre: "THEOTOKOS",
-  },
-];
-
 export function Escape({ group, onReady }: Props) {
   const reduce = useReducedMotion();
   const [n, setN] = useState(0); // candado actual
@@ -948,17 +905,6 @@ export function Escape({ group, onReady }: Props) {
 }
 
 /* ═══════════════ 8. El mapa de la paz ═══════════════ */
-
-const LUGARES = [
-  { id: "ucrania", nombre: "Ucrania", x: 54, y: 18 },
-  { id: "tierra-santa", nombre: "Tierra Santa", x: 66, y: 34 },
-  { id: "sudan", nombre: "Sudán", x: 50, y: 50 },
-  { id: "haiti", nombre: "Haití", x: 20, y: 36 },
-  { id: "myanmar", nombre: "Myanmar", x: 84, y: 48 },
-  { id: "ecuador", nombre: "Ecuador", x: 28, y: 58 },
-  { id: "familia", nombre: "Mi familia", x: 40, y: 78 },
-  { id: "grupo", nombre: "Mi grupo JMV", x: 64, y: 78 },
-];
 
 /** Continentes muy simplificados (solo para dar idea de mapa) */
 function Continentes() {

@@ -37,7 +37,19 @@ export type Bloque =
   | { t: "tabla"; cabeza: [string, string]; filas: [string, string][] }
   | { t: "lista"; titulo?: string; items: string[] }
   /** Nota breve solo para el asesor */
-  | { t: "nota"; texto: string };
+  | { t: "nota"; texto: string }
+  /** Dos caminos para el mismo contenido: A (sencillo) o B (con juego). El asesor elige */
+  | { t: "elige"; a: Camino; b: Camino };
+
+/** Una forma de hacer un momento (la opción A o la B) */
+export interface Camino {
+  titulo: string;
+  /** Minutos extra que pide este camino, si los pide */
+  extra?: number;
+  material?: string;
+  pasos: string[];
+  bloques?: Bloque[];
+}
 
 export interface Momento {
   titulo: string;
@@ -50,7 +62,8 @@ export interface Momento {
 /** Hojas para recortar al final de la guía */
 export type Anexo =
   | { t: "recortables"; titulo: string; instruccion: string; items: { texto: string; nota?: string }[]; columnas?: 2 | 3 }
-  | { t: "imagen"; titulo: string; instruccion: string; arte: ReactNode };
+  /** cuadricula: [columnas, filas] para dibujar las líneas de corte (rompecabezas) */
+  | { t: "imagen"; titulo: string; instruccion: string; arte: ReactNode; cuadricula?: [number, number] };
 
 export interface GuiaData {
   slug: string;
@@ -62,7 +75,12 @@ export interface GuiaData {
   materiales: string[];
   consejos: string[];
   momentos: Momento[];
-  juego: { tarjetas: Tarjeta[]; dinamica: string[] };
+  /** opcionB: otra forma de jugar con las mismas tarjetas */
+  juego: { tarjetas: Tarjeta[]; dinamica: string[]; opcionB?: Camino };
+  /** Otra forma de armar la conclusión (opción B) */
+  conclusionB?: Camino;
+  /** Momentos que van después del juego y la conclusión, antes de la oración final */
+  momentosFinales?: Momento[];
   razonamiento: string[];
   oracion: Oracion;
   meLlevo: string[];

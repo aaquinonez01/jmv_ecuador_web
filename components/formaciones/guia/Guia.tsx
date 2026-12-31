@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CAMINOS, TIPO_EMOJI } from "@/components/formaciones/shared/tipos";
 import BarraGuia from "./BarraGuia";
-import type { Bloque, GuiaData, Momento } from "./tipos";
+import type { Bloque, Camino, GuiaData, Momento } from "./tipos";
 
 // La guía imprimible (A4) de una formación interactiva, para el asesor. Se ve como hojas
 // en pantalla y se imprime o se descarga en PDF (scripts/guias-pdf.mjs).
@@ -225,6 +225,16 @@ function BloqueGuia({ b }: { b: Bloque }) {
           </tbody>
         </table>
       );
+    case "elige":
+      return (
+        <div className="mt-3">
+          <p className="evita rounded-t-xl bg-[#fff6dc] px-3 py-1.5 text-[9.5pt] font-bold text-[#8a5d14]">
+            🔀 Elige cómo hacerlo: el contenido es el mismo. A es más sencilla; B es un juego y pide un poco de material.
+          </p>
+          <CaminoGuia letra="A" c={b.a} />
+          <CaminoGuia letra="B" c={b.b} />
+        </div>
+      );
     case "lista":
       return (
         <div className="evita mt-3">
@@ -237,6 +247,33 @@ function BloqueGuia({ b }: { b: Bloque }) {
         </div>
       );
   }
+}
+
+function CaminoGuia({ letra, c }: { letra: "A" | "B"; c: Camino }) {
+  const b = letra === "B";
+  return (
+    <div className={`mt-2 rounded-xl p-3 ${b ? "border-2 border-dashed border-[#e8b84a]" : "border-2 border-[#c3ccdb]"}`}>
+      <div className="evita">
+        <p className={`text-[10pt] font-bold uppercase tracking-wide ${b ? "text-[#8a5d14]" : "text-[#13213b]"}`}>
+          <span className={`mr-1.5 inline-grid h-5 w-5 place-items-center rounded-full text-[9pt] text-white ${b ? "bg-[#d9a63a]" : "bg-[#13213b]"}`}>{letra}</span>
+          {b ? "🎲 " : ""}
+          {c.titulo}
+          {c.extra ? <span className="ml-1.5 font-semibold normal-case tracking-normal text-[#55637d]">(+{c.extra} min)</span> : null}
+        </p>
+        {c.material && <p className="mt-1 text-[9.5pt] text-[#55637d]">Material: {c.material}</p>}
+        {c.pasos.length > 0 && (
+          <ol className="mt-1 list-decimal space-y-1 pl-5 text-[10.5pt] leading-relaxed">
+            {c.pasos.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ol>
+        )}
+      </div>
+      {c.bloques?.map((x, i) => (
+        <BloqueGuia key={i} b={x} />
+      ))}
+    </div>
+  );
 }
 
 function MomentoGuia({ m, n }: { m: Momento; n: number }) {
@@ -261,6 +298,17 @@ function MomentoGuia({ m, n }: { m: Momento; n: number }) {
   );
 }
 
+const PIEZAS_EN_ORDEN = {
+  t: "dinamica",
+  titulo: "Las piezas en orden",
+  material: "Las piezas recortadas del Anexo 2, mezcladas.",
+  pasos: [
+    "Entrega las piezas mezcladas a un voluntario (o a un equipo).",
+    "Pídeles que las pongan en orden sobre la mesa o en la pared, de manera que formen un razonamiento.",
+    "Cuando las ordenen, que alguien lea todo en voz alta.",
+  ],
+} satisfies Bloque;
+
 /** Orden mezclado pero fijo para las piezas recortables */
 const mezcla = <T,>(xs: T[]) => xs.map((x, i) => [x, (i * 7 + 3) % xs.length] as const).sort((a, b) => a[1] - b[1]).map(([x]) => x);
 
@@ -272,7 +320,9 @@ export default function Guia({ g }: { g: GuiaData }) {
       minutos: 12,
       objetivo: "Distinguir la fe de la Iglesia de las ideas que se le parecen.",
       bloques: [
-        { t: "dinamica", titulo: "Equipos de defensores de la fe", material: "Las tarjetas recortadas (Anexo 1) y dos hojas: una con 👍 FIEL y otra con 👎 HEREJÍA.", pasos: g.juego.dinamica },
+        g.juego.opcionB
+          ? { t: "elige", a: { titulo: "Equipos de defensores de la fe", material: "Las tarjetas recortadas (Anexo 1) y dos hojas: una con 👍 FIEL y otra con 👎 HEREJÍA.", pasos: g.juego.dinamica }, b: g.juego.opcionB }
+          : { t: "dinamica", titulo: "Equipos de defensores de la fe", material: "Las tarjetas recortadas (Anexo 1) y dos hojas: una con 👍 FIEL y otra con 👎 HEREJÍA.", pasos: g.juego.dinamica },
         { t: "tabla", cabeza: ["Tarjeta", "Respuesta (para el asesor)"], filas: g.juego.tarjetas.map((c, i) => [`${i + 1}. ${c.frase}`, `${c.fiel ? "👍 FIEL" : "👎 HEREJÍA"}: ${c.porque}`]) },
       ],
     },
@@ -281,20 +331,13 @@ export default function Guia({ g }: { g: GuiaData }) {
       minutos: 5,
       objetivo: "Que el grupo pueda decir con sus palabras el razonamiento de la Iglesia.",
       bloques: [
-        {
-          t: "dinamica",
-          titulo: "Las piezas en orden",
-          material: "Las piezas recortadas del Anexo 2, mezcladas.",
-          pasos: [
-            "Entrega las piezas mezcladas a un voluntario (o a un equipo).",
-            "Pídeles que las pongan en orden sobre la mesa o en la pared, de manera que formen un razonamiento.",
-            "Cuando las ordenen, que alguien lea todo en voz alta.",
-          ],
-        },
+        g.conclusionB ? { t: "elige", a: { titulo: PIEZAS_EN_ORDEN.titulo, material: PIEZAS_EN_ORDEN.material, pasos: PIEZAS_EN_ORDEN.pasos }, b: g.conclusionB } : PIEZAS_EN_ORDEN,
         { t: "lista", titulo: "Orden correcto:", items: g.razonamiento.map((p, i) => `${i + 1}. ${p}`) },
       ],
     },
+    ...(g.momentosFinales ?? []),
   ];
+  const hayOpciones = momentos.some((m) => m.bloques.some((b) => b.t === "elige"));
   const total = momentos.reduce((s, m) => s + m.minutos, 0) + 8;
 
   return (
@@ -321,7 +364,7 @@ export default function Guia({ g }: { g: GuiaData }) {
               <b className="block text-[14pt]">⏱ {total} min</b>con tu comunidad
             </p>
             <p className="rounded-xl bg-[#f3f5f9] p-3">
-              <b className="block text-[14pt]">🎲 {momentos.filter((m) => m.bloques.some((b) => b.t === "dinamica")).length}</b>dinámicas
+              <b className="block text-[14pt]">🎲 {momentos.filter((m) => m.bloques.some((b) => b.t === "dinamica" || b.t === "elige")).length}</b>dinámicas
             </p>
             <p className="rounded-xl bg-[#f3f5f9] p-3">
               <b className="block text-[14pt]">✂️ {2 + g.anexos.length}</b>anexos para recortar
@@ -370,6 +413,12 @@ export default function Guia({ g }: { g: GuiaData }) {
           {g.consejos.map((c) => (
             <li key={c}>{c}</li>
           ))}
+          {hayOpciones && (
+            <li>
+              <b>🔀 Elige tu camino:</b> en varios momentos hay dos formas de hacerlo con el mismo contenido. <b>A</b> es la más sencilla (casi sin material);{" "}
+              <b>B</b> es un juego, más movido, y pide algo de material (lo marcamos con «opción B»). Puedes mezclar: A en unos momentos y B en otros, según tu grupo y tu tiempo.
+            </li>
+          )}
           <li>Los recuadros verdes «🔒 Para el asesor» tienen las respuestas: no los leas antes de que el grupo responda.</li>
           <li>
             Después de la reunión, invita a cada joven a vivir la versión interactiva en su celular (jmvecuador.org) para repasar y sumar puntos.
@@ -473,7 +522,20 @@ export default function Guia({ g }: { g: GuiaData }) {
             <p className="text-[9pt] font-bold uppercase tracking-widest text-[#8a5d14]">Anexo {i + 3}</p>
             <h2 className="font-display text-[16pt] font-bold">{a.titulo}</h2>
             <p className="text-[10pt] text-[#55637d]">{a.instruccion}</p>
-            <div className="mx-auto mt-6 w-[150mm]">{a.arte}</div>
+            <div className="relative mx-auto mt-6 w-[150mm]">
+              {a.arte}
+              {a.cuadricula && (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 grid"
+                  style={{ gridTemplateColumns: `repeat(${a.cuadricula[0]}, 1fr)`, gridTemplateRows: `repeat(${a.cuadricula[1]}, 1fr)` }}
+                >
+                  {Array.from({ length: a.cuadricula[0] * a.cuadricula[1] }, (_, k) => (
+                    <span key={k} className="border border-dashed border-[#13213b]/70" />
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         ),
       )}
