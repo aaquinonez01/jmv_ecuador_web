@@ -11,7 +11,7 @@ export default function Momentos({ items, thisYear }: { items: Momento[]; thisYe
     <section aria-labelledby="momentos-title">
       <p className="text-sm font-semibold uppercase tracking-[0.16em] text-(--cat)">Viaja en el tiempo</p>
       <h2 id="momentos-title" className="font-display text-3xl font-semibold leading-tight text-fg sm:text-4xl">
-        Momentos importantes 📍
+        Momentos importantes
       </h2>
       <ol className="relative mt-8 space-y-6 pl-2">
         {/* La línea */}

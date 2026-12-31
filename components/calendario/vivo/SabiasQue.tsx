@@ -72,7 +72,7 @@ export default function SabiasQue({ items, personaje }: { items: string[]; perso
               viewport={{ once: true, margin: "-40px" }}
               transition={{ delay: (k % 2) * 0.12 }}
               whileTap={{ scale: 0.97 }}
-              className="relative min-h-44 w-full text-center"
+              className="relative mx-auto min-h-48 w-full max-w-[360px] text-center"
             >
               <motion.span
                 className="absolute inset-0"
@@ -81,7 +81,8 @@ export default function SabiasQue({ items, personaje }: { items: string[]; perso
               >
                 <Nube className="h-full w-full drop-shadow-[0_8px_18px_rgba(15,37,71,0.12)]" />
               </motion.span>
-              <span className="relative flex min-h-44 flex-col items-center justify-center px-10 py-8">
+              {/* Margen amplio: la silueta de la nube se come los bordes, el texto queda siempre dentro */}
+              <span className="relative flex min-h-48 flex-col items-center justify-center px-[15%] py-11">
                 <AnimatePresence mode="wait" initial={false}>
                   {abierta ? (
                     <motion.span
@@ -89,7 +90,7 @@ export default function SabiasQue({ items, personaje }: { items: string[]; perso
                       initial={{ opacity: 0, scale: 0.85 }}
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ type: "spring", stiffness: 260, damping: 18 }}
-                      className="text-base font-medium leading-snug text-fg sm:text-[17px]"
+                      className={`font-medium leading-snug text-fg ${txt.length > 90 ? "text-[15px]" : "text-base sm:text-[17px]"}`}
                     >
                       {txt}
                     </motion.span>
