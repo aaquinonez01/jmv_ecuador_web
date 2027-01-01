@@ -73,6 +73,12 @@ export interface FiestaDayContent {
   teaser?: string | null;
   /** Reto de foto del día especial */
   photoChallenge?: string | null;
+  /** Camino: la historia contada por Vale y Mati */
+  dialogue?: string | null;
+  /** Camino: los tres sellos (Escritura, Magisterio, Tradición) */
+  pillars?: string | null;
+  /** Camino: el gesto interactivo del día */
+  gesture?: string | null;
   /** Cada joven puede subir su foto este día */
   photoDay?: boolean;
   questions: { id: string; type?: QuestionType; prompt: string; options: string[] }[];

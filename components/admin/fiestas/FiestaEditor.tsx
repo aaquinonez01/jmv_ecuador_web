@@ -58,6 +58,7 @@ import {
 import { PIECES, pieceInfo, shortDate } from "@/lib/fiestas/pieces";
 import { hourLabel, MODES, type DayType, type FiestaMode, type PhotoStatus, type QuestionType } from "@/lib/fiestas/types";
 import { STAGES, stageOf } from "@/lib/fiestas/camino";
+import { GESTOS } from "@/lib/fiestas/gestos";
 
 type Tab = "dias" | "fotos" | "regalos" | "responsables" | "comunidades" | "general";
 
@@ -389,6 +390,9 @@ function DayCard({
               journalPrompt: f.journalPrompt ?? "",
               teaser: f.teaser ?? "",
               photoChallenge: f.photoChallenge ?? "",
+              dialogue: f.dialogue ?? "",
+              pillars: f.pillars ?? "",
+              gesture: f.gesture ?? "",
             }
           : {}),
         theme: f.theme ?? "",
@@ -525,6 +529,31 @@ function DayCard({
                   hint="Solo los viernes de Vía Crucis y los domingos. Cada joven sube su foto (sale en el mural general y gana puntos). Vacío: un texto general."
                 />
               )}
+              <TextareaField
+                label="La historia como charla (Vale y Mati)"
+                rows={8}
+                value={f.dialogue ?? ""}
+                onChange={(e) => set("dialogue", e.target.value)}
+                hint="Una línea por frase, corta: «Vale: …» o «Mati: …». Preguntas rápidas: «Quiz: pregunta | opción | *correcta | opción». Sale en nubes; el texto largo de arriba queda en «Saber más»."
+              />
+              <TextareaField
+                label="Los tres sellos"
+                rows={3}
+                value={f.pillars ?? ""}
+                onChange={(e) => set("pillars", e.target.value)}
+                hint="Tres líneas: «Escritura: Mc 11,1-10», «Magisterio: Catecismo 559-560», «Tradición: …»."
+              />
+              <label className="block text-sm">
+                <span className="font-semibold text-slate-900">Gesto interactivo del día</span>
+                <select className="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2" value={f.gesture ?? ""} onChange={(e) => set("gesture", e.target.value)}>
+                  <option value="">Ninguno</option>
+                  {GESTOS.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.emoji} {g.nombre}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
           )}
           {layers && (

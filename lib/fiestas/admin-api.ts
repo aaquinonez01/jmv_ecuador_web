@@ -42,6 +42,9 @@ export interface AdminDay {
   teaser: string | null;
   pieceIcon: string | null;
   photoChallenge: string | null;
+  dialogue: string | null;
+  pillars: string | null;
+  gesture: string | null;
   stats: { answered: number; purposes: number; photos: number };
 }
 

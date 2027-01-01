@@ -49,6 +49,10 @@ import CaminoBackdrop from "./CaminoBackdrop";
 import CaminoStory from "./CaminoStory";
 import StageScene from "./StageScene";
 import { CaminoQuiz, CaminoReview } from "./CaminoQuiz";
+import Gesto from "./Gestos";
+import Escena from "@/components/calendario/vivo/Escena";
+import { parseCharla } from "@/lib/calendario-vivo";
+import { esGesto, parseSellos, type Sello } from "@/lib/fiestas/gestos";
 
 type Load =
   | { kind: "loading" }
@@ -153,6 +157,8 @@ export default function CaminoDay({ slug, dayNumber }: { slug: string; dayNumber
   }
 
   const starsDone = [answered, Boolean(result?.prayerDone), Boolean(result?.purposeDone)];
+  const charla = parseCharla(day.dialogue);
+  const sellos = parseSellos(day.pillars);
 
   const submit = async (answers: Answer[]) => {
     setSending(true);
@@ -295,15 +301,52 @@ export default function CaminoDay({ slug, dayNumber }: { slug: string; dayNumber
           </details>
         )}
 
-        {/* El camino de hoy */}
-        {day.theme && (
+        {/* La historia de hoy: Vale y Mati en nubes */}
+        {charla.length > 0 && (
           <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-6">
             <h2 className="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-[0.2em] text-[#f5c867]">
-              <BookOpen className="h-4 w-4" aria-hidden="true" /> {day.dayType === "viacrucis" ? "Vía Crucis" : big ? "El Evangelio del oasis" : "El camino de hoy"}
+              <BookOpen className="h-4 w-4" aria-hidden="true" /> La historia de hoy · Vale y Mati caminan contigo
             </h2>
-            <CaminoStory text={day.theme} stage={stage} source={day.source} signature={`${state.fiesta.title} · JMV Ecuador`} />
+            <Escena lineas={charla} izquierda={dayNumber % 2 ? "vale" : "mati"} />
           </motion.section>
         )}
+
+        {/* Los tres sellos: Escritura, Magisterio, Tradición */}
+        {sellos.length > 0 && <Sellos sellos={sellos} />}
+
+        {/* El gesto del día */}
+        {esGesto(day.gesture) && (
+          <section className="mt-8" aria-label="Vívelo">
+            <Gesto id={day.gesture} />
+          </section>
+        )}
+
+        {/* El camino de hoy (con charla: el texto completo queda en «Saber más») */}
+        {day.theme &&
+          (charla.length > 0 ? (
+            <details className="group mt-8 overflow-hidden rounded-3xl border border-white/15 bg-white/[0.05] shadow-[0_4px_0_rgba(0,0,0,0.3)]">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 py-3 font-semibold text-white [&::-webkit-details-marker]:hidden">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/10 text-[#f5c867]">
+                  <BookOpen className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="flex-1">
+                  📖 Saber más
+                  <span className="block text-xs font-normal text-white/55">{day.dayType === "viacrucis" ? "El Vía Crucis completo" : "La historia completa, las lecturas y el dato del día"}</span>
+                </span>
+                <ArrowRight className="h-5 w-5 text-white/50 transition group-open:rotate-90" aria-hidden="true" />
+              </summary>
+              <div className="border-t border-white/10 px-3 py-5 sm:px-5">
+                <CaminoStory text={day.theme} stage={stage} source={day.source} signature={`${state.fiesta.title} · JMV Ecuador`} />
+              </div>
+            </details>
+          ) : (
+            <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-6">
+              <h2 className="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-[0.2em] text-[#f5c867]">
+                <BookOpen className="h-4 w-4" aria-hidden="true" /> {day.dayType === "viacrucis" ? "Vía Crucis" : big ? "El Evangelio del oasis" : "El camino de hoy"}
+              </h2>
+              <CaminoStory text={day.theme} stage={stage} source={day.source} signature={`${state.fiesta.title} · JMV Ecuador`} />
+            </motion.section>
+          ))}
 
         {/* ⭐ Conocer */}
         {day.questions.length > 0 && (
@@ -519,6 +562,39 @@ export default function CaminoDay({ slug, dayNumber }: { slug: string; dayNumber
 }
 
 // ── Partes ──────────────────────────────────────────────────────────────
+
+const SELLO = {
+  escritura: { emoji: "📜", titulo: "Escritura", color: "#f5c867" },
+  magisterio: { emoji: "⛪", titulo: "Magisterio", color: "#9cc3ff" },
+  tradicion: { emoji: "🕯️", titulo: "Tradición", color: "#ffb4a8" },
+} as const;
+
+/** Los tres pilares de la fe en los que se apoya el día */
+function Sellos({ sellos }: { sellos: Sello[] }) {
+  return (
+    <section className="mt-6" aria-label="En qué se apoya lo de hoy">
+      <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-white/60">Lo que enseña la Iglesia, con tres sellos</p>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {sellos.map((s) => {
+          const k = SELLO[s.tipo];
+          return (
+            <div key={s.tipo} className="flex items-start gap-3 rounded-2xl border border-white/15 bg-white/[0.06] p-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 text-xl" style={{ borderColor: k.color }} aria-hidden="true">
+                {k.emoji}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-xs font-bold uppercase tracking-wider" style={{ color: k.color }}>
+                  {k.titulo}
+                </span>
+                <span className="block text-sm leading-snug text-white/85">{s.texto}</span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 /** Barra fina arriba: cuánto llevas leído del día */
 function ReadingBar() {
